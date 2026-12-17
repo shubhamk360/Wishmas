@@ -1,0 +1,21 @@
+@import "tailwindcss" source("../");
+
+@font-face{font-family:Nunito;src:url(../assets/regular.ttf);font-display:swap}
+@font-face{font-family:Nunito;src:url(../assets/bold.ttf);font-weight:700 1000;font-display:swap}
+@theme {
+  --font-sans: Nunito, sans-serif;
+  --font-display: 'Fredoka Variable', Nunito, sans-serif;
+  --font-note: Caveat, cursive;
+  --color-pine: #075441;
+  --color-ink: #153f37;
+  --color-cherry: #cf1536;
+  --color-cream: #fffaee;
+  --color-sun: #ffda56;
+  --color-mint: #dff6e9;
+  --color-sky: #dcefff;
+}
+body{background:var(--color-cream);color:var(--color-ink)}
+h1,h2,h3{font-family:var(--font-display);line-height:1.05;font-weight:650}
+button,a,select{cursor:pointer}
+:focus-visible{outline:3px solid #1570ea;outline-offset:4px;box-shadow:0 0 0 4px white}
+
