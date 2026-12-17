@@ -16,6 +16,6 @@ Register two fictional accounts in separate browser windows in advance. Start wi
 
 Wishmas helps someone ask for a specific winter gift when a single donor cannot cover the full price. A requester posts a short story, optional product link and photo. Donors can pledge part of the cost, cover the remaining balance or offer a pre-loved item. The server checks each update against the latest wish version so two people cannot both claim the same last contribution. Payments and delivery are simulated.
 
-After running the demo, add a sentence describing the AWS tools you actually showed. For example, if the SAM check passes, write “I ran the Python handler locally with AWS SAM CLI, using its API Gateway and Lambda emulation. The local demo stored shared wishes in SQLite.”
+I used AWS SAM CLI to run the Python 3.12 Lambda handler locally in Docker. SAM emulated API Gateway and routed browser requests to the handler. The warm container kept shared wishes in temporary SQLite. I verified the flows with Python tests and Playwright in Chrome. DynamoDB conditional writes were tested with a mock.
 
 AI assistance included ChatGPT and OpenAI Codex for planning, coding and testing, and OpenAI image generation for the hero illustration and sample gifts. Include any other tools you use and the credits from README.md.

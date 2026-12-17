@@ -17,6 +17,8 @@ Open [Wishmas on port 8000](http://127.0.0.1:8000/) in a regular window and a pr
 
 ## Record the AWS version
 
+For a step-by-step walkthrough of a pledge, the SAM configuration and the local test, see [Wishmas on AWS SAM](AWS-LOCAL.md).
+
 The [event brief](https://www.wemakedevs.org/aws/winter) lists AWS SAM CLI as an eligible open-source tool. Show the actual AWS SAM terminal and a successful update in your video. Using the plain Python server or private preview alone does not demonstrate AWS.
 
 1. Install [AWS SAM CLI for macOS](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html) for Apple silicon. Start Docker Desktop. The template targets arm64 for an M-series Mac.
@@ -25,6 +27,8 @@ The [event brief](https://www.wemakedevs.org/aws/winter) lists AWS SAM CLI as an
 ```sh
 sam --version
 docker info
+export PATH="$HOME/.docker/bin:$PATH"
+export DOCKER_HOST="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"
 sam local start-api --template template.yaml --warm-containers EAGER --port 3000
 ```
 
@@ -36,7 +40,7 @@ python3 smoke.py
 
 4. Record a new wish in the browser. Briefly show the template, the running SAM routes and the terminal entry for the pledge. The local Lambda handler uses temporary SQLite inside its warm container. It may reset when the container restarts. Keep the server running during filming. See [SAM local start-api](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-cli-command-reference-sam-local-start-api.html).
 
-This path needs verification on a machine with SAM and Docker. No AWS resources have been deployed. If you run SAM locally, describe it as local Lambda and API Gateway emulation with SQLite. Do not claim a live DynamoDB deployment.
+Verified locally on Apple silicon with SAM CLI 1.175.0 and Docker 29.10.2. The smoke test passed. Chrome also verified a new ₹1,400 jacket funded by two donors (₹500 and ₹900), a pre-loved boots match, both ornaments and sign-out. This used local Lambda and API Gateway emulation with SQLite. No AWS resources were deployed.
 
 ## How the code fits together
 
