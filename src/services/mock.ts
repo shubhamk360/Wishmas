@@ -1,3 +1,4 @@
+import { blank, expire, reveal } from './delivery'
 import { credentials, profileSchema, type Adapter } from './contracts'
 import { apply, initial, snapshot, type Records } from './rules'
 
@@ -23,6 +24,8 @@ async function access<T>(write: boolean, run: (db: Store) => T): Promise<T> {
     request.onsuccess = () => {
       try {
         const data: Store = request.result ?? { ...initial(), accounts: {}, sessions: {} }
+        if (!data.grants) Object.assign(data, blank())
+        expire(data)
         result = run(data)
         if (write) store.put(data, 1)
       } catch (error) {
@@ -55,6 +58,16 @@ function identity(db: Store) {
   return session && session.until > Date.now() ? session.user : ''
 }
 export const mock: Adapter = {
+  delivery: (id) => access(false, (db) => reveal(db, identity(db), id)),
+  ...(import.meta.env.DEV
+    ? {
+        reset: () =>
+          access(true, (db) => {
+            Object.assign(db, initial(), { accounts: {}, sessions: {} })
+            location.reload()
+          }),
+      }
+    : {}),
   read: () => access(false, (db) => snapshot(db, identity(db))),
   subscribe(refresh) {
     channel.addEventListener('message', refresh)

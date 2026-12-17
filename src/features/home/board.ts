@@ -10,6 +10,27 @@ export const categories = [
   'Others',
 ] as const
 export type Category = (typeof categories)[number]
+export type Method = 'direct' | 'used' | 'group'
+export const available = (w: Wish) => w.state === 'open' || w.state === 'group'
+export function methods(w: Wish): Method[] {
+  if (!available(w)) return []
+  if (w.raisedPaise || w.state === 'group') return ['group']
+  return w.methods ?? (w.targetPaise ? ['group'] : ['used'])
+}
+export const cost = (w: Wish) =>
+  methods(w)[0] === 'group'
+    ? money(remaining(w)) + ' left'
+    : w.targetPaise
+      ? money(w.targetPaise)
+      : 'Pre-loved'
+export const surprisePool = (ws: Wish[], mine: string[], budget: number) =>
+  ws.filter(
+    (w) =>
+      methods(w).includes('direct') &&
+      !mine.includes(w.id) &&
+      w.targetPaise > 0 &&
+      w.targetPaise <= budget,
+  )
 export interface Wish {
   id: string
   art: number
@@ -24,7 +45,14 @@ export interface Wish {
   category: Category
   targetPaise: number
   raisedPaise: number
-  state: 'open' | 'fulfilled' | 'matched'
+  state: 'open' | 'fulfilled' | 'matched' | 'reserved' | 'group'
+  methods?: Method[]
+  brand?: string
+  size?: string
+  colour?: string
+  specs?: string
+  alternatives?: boolean
+  photos?: string[]
 }
 
 const mapping: Record<string, Category> = {
@@ -56,18 +84,24 @@ export const money = (paise: number) => '₹' + (paise / 100).toLocaleString('en
 
 export function nearly(w: Wish) {
   return (
-    w.state === 'open' &&
+    available(w) &&
+    methods(w).includes('group') &&
     remaining(w) > 0 &&
     (remaining(w) <= 50000 || w.raisedPaise * 4 >= w.targetPaise * 3)
   )
 }
-export function treeSelection(wishes: Wish[]) {
-  return wishes
-    .filter(nearly)
+export function treeSelection(wishes: Wish[], day = Math.floor(Date.now() / 86400000)) {
+  const physical = wishes.filter((w) => methods(w).some((m) => m !== 'group'))
+  const offset = day % Math.max(1, physical.length)
+  const rotated = physical.slice(offset).concat(physical.slice(0, offset))
+  const group = wishes
+    .filter((w) => methods(w)[0] === 'group' && nearly(w))
     .sort((a, b) => remaining(a) - remaining(b) || a.id.localeCompare(b.id))
-    .slice(0, 5)
+  return [...group.slice(0, 2), ...rotated.slice(0, 3), ...group.slice(2), ...rotated.slice(3)].slice(
+    0,
+    5,
+  )
 }
-
 export function countdown(today: Date) {
   const month = today.getMonth()
   const date = today.getDate()

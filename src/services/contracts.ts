@@ -1,3 +1,4 @@
+import { product, safeTracking } from './products'
 import { z } from 'zod'
 import { categories, type Wish } from '../features/home/board'
 
@@ -20,23 +21,35 @@ export const letterSchema = profileSchema.extend({
   story: text(240),
   category: z.enum(categories),
   photo: photoSchema,
+  methods: z
+    .array(z.enum(['direct', 'used', 'group']))
+    .min(1)
+    .max(3)
+    .optional(),
+  brand: z.string().max(60).optional(),
+  size: z.string().max(40).optional(),
+  colour: z.string().max(40).optional(),
+  specs: z.string().max(400).optional(),
+  alternatives: z.boolean().optional(),
+  photos: z.array(photoSchema).max(3).optional(),
   url: z
     .string()
     .trim()
     .max(1500)
-    .refine((value) => {
-      if (!value) return true
-      try {
-        const u = new URL(value)
-        return u.protocol === 'https:' && u.hostname.includes('.') && !u.username && !u.password
-      } catch {
-        return false
-      }
-    }, 'Use an HTTPS product link.'),
+    .refine(
+      (v) => !v || !!product(v),
+      'Use a full HTTPS Amazon India, Flipkart or Myntra product link.',
+    ),
   targetPaise: z.number().int().min(0).max(10000000).multipleOf(100),
 })
 export const offerSchema = z.object({
-  condition: z.enum(['Like new', 'Gently used', 'Well used']),
+  method: z.enum(['used', 'direct']).optional(),
+  anonymous: z.boolean().optional(),
+  condition: z.enum(['Unused', 'Like new', 'Gently used', 'Used but functional', 'Other', 'Well used']),
+  itemName: z.string().max(80).optional(),
+  details: z.string().max(400).optional(),
+  message: z.string().max(180).optional(),
+  photos: z.array(photoSchema).max(3).optional(),
   note: text(180),
   photo: photoSchema,
 })
@@ -47,7 +60,12 @@ type Login = z.infer<typeof credentials>
 export type Offer = Item & {
   id: string
   wishId: string
-  status: 'pending' | 'accepted' | 'declined'
+  status: 'pending' | 'accepted' | 'declined' | 'expired' | 'withdrawn' | 'cancelled' | 'completed'
+  stage?: 'reserved' | 'ordered' | 'shipped' | 'received'
+  deadline?: number
+  tracking?: z.infer<typeof tracking>
+  card?: z.infer<typeof card>
+  reported?: boolean
   from: string
 }
 export type Gift = {
@@ -57,7 +75,36 @@ export type Gift = {
   anonymous: boolean
   created: number
 }
+export const places = ['Home', 'Hostel', 'Office', 'Other'] as const
+export type Place = (typeof places)[number]
+export type Address = { label: Place; site: Place }
+export const locations: Record<Place, string> = {
+  Home: '12 Snowflake House, Snow Lane',
+  Hostel: '7 North Pole Hall, College Road',
+  Office: '25 Elf Works, Pine Street',
+  Other: '9 Star Lodge, Bell Avenue',
+}
+export const addressText = (site: Place) =>
+  'DEMO ONLY · Robin Example · ' +
+  locations[site] +
+  ', Winter Village, near Santa Square, Frost City, Story State, 000000, India · +91 00000 00000'
+export const tracking = z.object({
+  partner: z.string().max(40),
+  reference: z.string().max(50),
+  link: z
+    .string()
+    .max(300)
+    .refine((v) => !v || safeTracking(v), 'Use an approved HTTPS tracking link or leave blank.'),
+  date: z.union([z.iso.date(), z.literal('')]),
+  note: z.string().max(120),
+})
+export const card = z.object({ theme: z.enum(['Holly', 'Snow', 'Candy']), message: text(400) })
+export type Notice = { id: string; wishId: string; text: string; read: boolean }
 export interface Board {
+  addresses: Address[]
+  notices: Notice[]
+  muted: boolean
+  stats: { delivered: number; used: number; santas: number; fulfilled: number }
   profile?: Profile
   wishes: Wish[]
   saved: string[]
@@ -82,8 +129,20 @@ export type Action =
       version: number
     }
   | { kind: 'offer'; id: string; item: Item }
-  | { kind: 'decide'; id: string; accept: boolean }
+  | { kind: 'decide'; id: string; accept: boolean; consent?: boolean; label?: Place }
+  | { kind: 'address'; op: 'save' | 'remove' | 'default'; label: Place; site?: Place }
+  | {
+      kind: 'delivery'
+      id: string
+      op: 'withdraw' | 'cancel' | 'order' | 'ship' | 'receive' | 'report' | 'block' | 'update'
+      tracking?: z.infer<typeof tracking>
+    }
+  | { kind: 'card'; id: string; card: z.infer<typeof card> }
+  | { kind: 'read'; id?: string }
+  | { kind: 'mute'; value: boolean }
 export interface Adapter {
+  delivery(id: string): Promise<string>
+  reset?(): Promise<void>
   read(): Promise<Board>
   authenticate(input: Login, registration?: Profile, remember?: boolean): Promise<void>
   logout(): Promise<void>

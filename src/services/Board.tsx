@@ -42,9 +42,11 @@ export function Provider({ children, adapter = mock }: { children: ReactNode; ad
   useEffect(() => {
     const refresh = () => void api.read().catch(() => fail(true))
     refresh()
+    const timer = window.setInterval(refresh, 30000)
     const stop = api.subscribe(refresh)
     window.addEventListener('focus', refresh)
     return () => {
+      clearInterval(timer)
       stop()
       window.removeEventListener('focus', refresh)
     }

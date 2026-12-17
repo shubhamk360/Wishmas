@@ -49,6 +49,7 @@ test('idempotent retry, changed payload rejection, private histories and stale v
 })
 test('tree promotes sixth eligible wish after completion', () => {
   const { db } = setup()
+  db.wishes = []
   for (let i = 1; i <= 6; i++)
     apply(db, 'owner', { kind: 'publish', letter: { ...letter, targetPaise: i * 100 } })
   const first = treeSelection(db.wishes)[0]!
@@ -75,7 +76,9 @@ test('offer decisions require ownership and matching closes competing offers', (
   apply(db, 'other', send)
   const decide = { kind: 'decide' as const, id: db.offers[0]!.id, accept: true }
   expect(() => apply(db, 'other', decide)).toThrow()
-  apply(db, 'owner', decide)
+  expect(() => apply(db, 'owner', decide)).toThrow()
+  apply(db, 'owner', { kind: 'address', op: 'save', label: 'Home', site: 'Home' })
+  apply(db, 'owner', { ...decide, consent: true, label: 'Home' })
   expect(db.offers.map((o) => o.status)).toEqual(['accepted', 'declined'])
   expect(() => apply(db, 'owner', { ...decide, id: db.offers[1]!.id })).toThrow()
 })

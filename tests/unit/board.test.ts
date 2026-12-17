@@ -2,13 +2,19 @@ import { expect, test } from 'vitest'
 import { countdown, featured, money, treeSelection, type Wish } from '../../src/features/home/board'
 
 test('only near-funded open letters appear, in order of remaining budget', () => {
-  expect(treeSelection(featured).map((w) => w.title)).toEqual(['School backpack', 'Watercolour set'])
+  expect(treeSelection(featured, 0).map((w) => w.title)).toEqual([
+    'School backpack',
+    'Watercolour set',
+    'Winter boots',
+    'Woollen blanket',
+  ])
   expect(money(350000)).toBe('₹3,500')
 })
 
 test('boundaries, cap, fulfilled wishes and non-monetary gifts', () => {
   const make = (targetPaise: number, raisedPaise = 0, state: Wish['state'] = 'open'): Wish => ({
     ...featured[0]!,
+    methods: ['group'],
     targetPaise,
     raisedPaise,
     state,

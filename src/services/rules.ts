@@ -1,3 +1,6 @@
+import { blank, check, manage, notify, rejectOthers, type PrivateData } from './delivery'
+import { product } from './products'
+import { methods, available } from '../features/home/board'
 import { featured, remaining, type Wish } from '../features/home/board'
 import {
   letterSchema,
@@ -10,16 +13,17 @@ import {
   type Profile,
 } from './contracts'
 
-export interface Records {
+export interface Records extends PrivateData {
   wishes: Wish[]
   owners: Record<string, string>
   profiles: Record<string, Profile>
   saved: Record<string, string[]>
   gifts: (Gift & { donor: string; key: string })[]
-  offers: (Offer & { donor: string })[]
+  offers: (Offer & { donor: string; warned?: boolean })[]
 }
 export function initial(): Records {
   return {
+    ...blank(),
     wishes: featured.map((w) => ({ ...w })),
     owners: {},
     profiles: {},
@@ -30,16 +34,25 @@ export function initial(): Records {
 }
 export function snapshot(db: Records, user: string): Board {
   const own = (id: string) => !!user && db.owners[id] === user
-  const visible = (o: Offer): Offer => ({
-    id: o.id,
-    wishId: o.wishId,
-    from: o.from,
-    condition: o.condition,
-    note: o.note,
-    photo: o.photo,
-    status: o.status,
-  })
+  const visible = (o: Records['offers'][number]): Offer => {
+    const { donor, warned, ...view } = o
+    void donor
+    void warned
+    return { ...view, reported: db.reports.some((r) => r.by === user && r.offer === o.id) }
+  }
+  const delivered = db.offers.filter((o) => o.status === 'completed' && !o.wishId.startsWith('seed'))
   return {
+    addresses: db.addresses[user] ?? [],
+    notices: db.notices[user] ?? [],
+    muted: db.muted[user] ?? false,
+    stats: {
+      delivered: delivered.length,
+      used: delivered.filter((o) => o.method !== 'direct').length,
+      santas: new Set(delivered.map((o) => o.donor)).size,
+      fulfilled: db.wishes.filter(
+        (w) => w.state === 'fulfilled' && !w.id.startsWith('seed') && !w.raisedPaise,
+      ).length,
+    },
     profile: db.profiles[user],
     wishes: db.wishes,
     saved: db.saved[user] ?? [],
@@ -64,8 +77,13 @@ export function snapshot(db: Records, user: string): Board {
     received: db.offers.filter((o) => own(o.wishId)).map(visible),
   }
 }
-function check(ok: unknown, message: string): asserts ok {
-  if (!ok) throw Error(message)
+function parseLetter(input: unknown) {
+  const l = letterSchema.parse(input)
+  l.methods ??= l.targetPaise ? ['group'] : ['used']
+  check(!l.methods.includes('direct') || l.url, 'Add a supported product link for direct gifting.')
+  check(l.targetPaise || !l.methods.some((m) => m !== 'used'), 'Enter a price for new or group gifts.')
+  l.url = product(l.url)?.url ?? ''
+  return l
 }
 export const editable = (w: Wish, offers: Offer[]) =>
   w.state === 'open' && !w.raisedPaise && !offers.some((o) => o.wishId === w.id)
@@ -81,7 +99,7 @@ export function apply(db: Records, user: string, a: Action): string {
   if (a.kind === 'publish' && !a.id) {
     const id = crypto.randomUUID()
     db.wishes.unshift({
-      ...letterSchema.parse(a.letter),
+      ...parseLetter(a.letter),
       id,
       art: 6,
       created: Date.now(),
@@ -92,20 +110,15 @@ export function apply(db: Records, user: string, a: Action): string {
     db.owners[id] = user
     return id
   }
-  if (a.kind === 'decide') {
-    const offer = db.offers.find((o) => o.id === a.id)
-    check(offer && db.owners[offer.wishId] === user, 'Only the requester can decide.')
-    const w = db.wishes.find((w) => w.id === offer.wishId)
-    check(w && w.state === 'open' && offer.status === 'pending', 'This offer has already been decided.')
-    offer.status = a.accept ? 'accepted' : 'declined'
-    if (a.accept) {
-      w.state = 'matched'
-      for (const other of db.offers)
-        if (other.wishId === w.id && other.status === 'pending') other.status = 'declined'
-    }
-    w.version = (w.version ?? 0) + 1
-    return w.id
-  }
+  if (
+    a.kind === 'decide' ||
+    a.kind === 'address' ||
+    a.kind === 'card' ||
+    a.kind === 'delivery' ||
+    a.kind === 'read' ||
+    a.kind === 'mute'
+  )
+    return manage(db, user, a)
   const w = db.wishes.find((w) => w.id === a.id)
   check(w, 'This letter is no longer available.')
   if (a.kind === 'save') {
@@ -126,11 +139,16 @@ export function apply(db: Records, user: string, a: Action): string {
       for (const u in db.saved) db.saved[u] = db.saved[u]!.filter((id) => id !== w.id)
     } else {
       check(w.version === a.version, 'Letter changed. Reopen it to edit.')
-      Object.assign(w, letterSchema.parse(a.letter), { version: (w.version ?? 0) + 1 })
+      Object.assign(w, parseLetter(a.letter), { version: (w.version ?? 0) + 1 })
     }
     return w.id
   }
   check(db.owners[w.id] !== user, 'You cannot give to your own wish.')
+  const owner = db.owners[w.id]
+  check(
+    !owner || (!db.blocks[owner]?.includes(user) && !db.blocks[user]?.includes(owner)),
+    'Gifting unavailable.',
+  )
   if (a.kind === 'give') {
     check(
       a.key &&
@@ -152,7 +170,10 @@ export function apply(db: Records, user: string, a: Action): string {
       return w.id
     }
     check(
-      w.state === 'open' && a.amount <= remaining(w) && (w.version ?? 0) === a.version,
+      available(w) &&
+        methods(w).includes('group') &&
+        a.amount <= remaining(w) &&
+        (w.version ?? 0) === a.version,
       'Balance changed. Reopen the letter to try again.',
     )
     db.gifts.unshift({
@@ -165,18 +186,29 @@ export function apply(db: Records, user: string, a: Action): string {
       created: Date.now(),
     })
     w.raisedPaise += a.amount
-    if (!remaining(w)) w.state = 'fulfilled'
+    rejectOthers(db, w.id)
+    w.state = remaining(w) ? 'group' : 'fulfilled'
+    if (!remaining(w))
+      for (const recipient of new Set([
+        owner,
+        ...db.gifts.filter((g) => g.wishId === w.id).map((g) => g.donor),
+      ]))
+        notify(db, recipient, w.id, 'Group gift fully pledged · Simulated fulfilment')
   } else {
-    check(w.state === 'open' && !w.targetPaise, 'This wish is not accepting items.')
+    const item = offerSchema.parse(a.item)
+    const method = item.method ?? 'used'
+    check(w.state === 'open' && methods(w).includes(method), 'This wish is not accepting this method.')
+    notify(db, owner, w.id, method === 'direct' ? 'New gift offer' : 'New pre-loved offer')
     check(
       !db.offers.some((o) => o.wishId === w.id && o.donor === user && o.status === 'pending'),
       'You already offered this item.',
     )
     db.offers.unshift({
-      ...offerSchema.parse(a.item),
+      ...item,
+      method,
       id: crypto.randomUUID(),
       donor: user,
-      from: me.name,
+      from: item.anonymous ? 'Secret Santa' : me.name,
       wishId: w.id,
       status: 'pending',
     })
