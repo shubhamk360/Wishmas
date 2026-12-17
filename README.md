@@ -1,10 +1,20 @@
 # Wishmas
 
-## React homepage preview · Phases 1 and 2
+## Functional React application · Phase 3
 
-Use Node 24 and npm. Run `npm ci` on a fresh checkout, then `npm run dev` and open [the homepage](http://127.0.0.1:5173/). This preview works without Python, AWS credentials or Docker. It reads six fictional letters from src/assets/seed.json. Categories filter these letters. Surprise Me draws from letters within the remaining budget. The tree teaser highlights open wishes at least 75% funded or with ₹500 or less left, up to five.
+Use Node 24 and npm. Run `npm ci` on a fresh checkout and `npm run dev`, then open [Wishmas](http://127.0.0.1:5173/). The React app runs independently of the preserved Python and SAM prototype. See [the AWS integration plan](docs/AMPLIFY-PLAN.md) before any cloud work.
 
-Sign-in, saving, posting and gift actions explain how to open the separate [SAM fallback](http://127.0.0.1:3000/). Those links require SAM running on this Mac. The preview does not sync or write data. The fallback still has the original completed-gift tree.
+### Try a three-person demonstration
+
+1. In a new regular tab choose Make a wish and register a fictional requester with a unique demo password of at least ten characters. Leave Remember unchecked. Publish a ₹1,400 cycling jacket and a pre-loved boots request. Use an HTTPS product URL and an optional product image under 8 MB. Edit or remove letters from their detail page before they have activity.
+2. In a fresh tab in the **same browser profile**, type the same URL. Do not duplicate a signed-in tab. Find the jacket in Explore, select Be my Santa, register another fictional user and confirm ₹1,000. Add an anonymous message. The requester's dashboard and the tree update automatically.
+3. In another new tab register a third user and open [Wish Tree](http://127.0.0.1:5173/wish-tree). The ₹400 balance qualifies. Pick the jacket, select Full gift and confirm. Check Completed in Explore. The tree shows up to five open letters with ₹500 or less remaining or at least 75% pledged, smallest balance first.
+4. Offer boots from a donor tab. In the original tab, open My Christmas and accept or decline under Received offers. Use a newly created request because fictional seed letters have no signed-in owner. View sent offers, contribution history and saved letters on each donor's dashboard.
+5. Sign out via My Christmas. Sign back in to verify history. Profile changes supply defaults for future letters. Existing published letters keep their original names and cities.
+
+Browser storage is the entire mock backend. A private window, another browser or a different port has a separate board. Sessions persist across refreshes for eight hours. Remember lets new tabs reuse an account until expiry or sign-out. Only use fictional test data. The mock uses salted PBKDF2 password digests, but a person with access to the browser can inspect or modify all local data. Never reuse a real password. There is no email verification, real payment or delivery. IndexedDB serializes updates and BroadcastChannel refreshes other tabs. The demo stores the complete board in one record, including compact JPEGs. It is for small local tests.
+
+For a fresh isolated run use a separate browser profile. Clearing site data permanently removes the local demo accounts and board.
 
 Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:e2e` (requires Google Chrome), and `npm run build`. The new build writes to root dist/ and leaves app/dist/ untouched. Use `npm run preview` to serve the build. Fredoka and Caveat are bundled via Fontsource under the SIL Open Font License, with licenses in public/. The Santa art, product images, Nunito and gift icon are copies of the original project assets.
 

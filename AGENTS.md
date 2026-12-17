@@ -1,12 +1,12 @@
 # Wishmas project context for Codex
 
-## Approved migration through Phase 2
+## Approved migration through Phase 3
 
-The React homepage lives in src/ with Vite, strict TypeScript, Tailwind and npm. Run npm ci, npm run dev, npm run lint, npm run typecheck, npm test, npm run test:e2e (Chrome) and npm run build. Keep the original app/, Python scripts and SAM template unchanged as an independently runnable fallback until replacement flows are verified. The older stack and completed-tree instructions below describe that fallback only.
+The functional React application lives in src/ with Vite, strict TypeScript, Tailwind and npm. Run npm ci, npm run dev, npm run lint, npm run typecheck, npm test, npm run test:e2e (Chrome) and npm run build. Keep the original app/, Python scripts and SAM template unchanged as an independently runnable fallback until replacement flows are verified. The older stack and completed-tree instructions below describe that fallback only.
 
-The new P0 Wish Tree features up to five open monetary wishes with a positive balance of at most ₹500 OR at least 75% funding, ordered by remaining amount. Never pad the list. Completed and matched stories belong in a separate collection. The homepage is a read-only preview based on six fixtures. Store integer paise and keep whole-rupee inputs.
+The new P0 Wish Tree features up to five open monetary wishes with a positive balance of at most ₹500 OR at least 75% funding, ordered by remaining amount. Never pad the list. Completed and matched stories belong in a separate collection. The homepage features at most six letters from the shared local board. Keep the mock adapter behind src/services/contracts.ts. For multi-user tests use independent tabs on the same origin and leave Remember unchecked. Store integer paise and keep whole-rupee inputs.
 
-Stop at the homepage pending review. Later work includes the full interactive tree, authentication, forms, gifting and an Amplify Gen 2 backend. Do not provision AWS resources, run ampx sandbox, bootstrap an AWS environment or deploy without separate cost review and explicit approval. Use temporary non-root credentials. Defer night mode, advanced notifications, image processing, profile management and analytics.
+The React features use a local mock. See docs/AMPLIFY-PLAN.md for the proposed Amplify Gen 2 replacement. Stop before cloud provisioning. Do not provision AWS resources, run ampx sandbox, bootstrap an AWS environment or deploy without separate cost review and explicit approval. Use temporary non-root credentials. Defer night mode, advanced notifications, image processing, profile management and analytics.
 
 Shubham Kole is building a December 17–20, 2026 Winter Hacks entry. The goal is for a student cycling to early classes to request a warm jacket that several people can fund together. A person with spare winter boots can give the actual pair instead. Keep these two flows easy to demonstrate in under three minutes.
 
