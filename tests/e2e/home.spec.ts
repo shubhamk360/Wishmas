@@ -1,5 +1,19 @@
 import { test, expect } from '@playwright/test'
 
+test('Home returns from another page and the footer logo returns to the hero', async ({ page }) => {
+  await page.goto('/wish-tree')
+  const menu = page.locator('#menu')
+  await expect(menu).toBeAttached()
+  if (await menu.isVisible()) await menu.click()
+  const home = page.getByRole('link', { name: 'Home', exact: true })
+  await home.click()
+  await expect(page).toHaveURL('/')
+  await expect(page.locator('.hero h1')).toBeInViewport()
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await page.locator('footer .brand').click()
+  await expect(page.locator('.hero h1')).toBeInViewport()
+})
+
 test('homepage, category navigation, preview and keyboard dismissal', async ({ page }, info) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))

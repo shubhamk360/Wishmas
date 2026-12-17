@@ -4,11 +4,18 @@ import santa from '../../assets/santa.webp'
 import { Lights, Mail, Snow, Village } from '../../components/Winter'
 import { countdown } from './board'
 
-import { Link } from 'react-router'
+import { Link, NavLink } from 'react-router'
 import { useBoard } from '../../services/Board'
+
+function returnToTop(event: React.MouseEvent<HTMLAnchorElement>) {
+  if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+}
+
 export function Brand() {
   return (
-    <Link className="brand" to="/" aria-label="Wishmas home">
+    <Link className="brand" to="/" aria-label="Wishmas home" onClick={returnToTop}>
       <img src="/gift.svg" width="48" height="48" alt="" />
       Wish<span>mas</span>
     </Link>
@@ -35,6 +42,7 @@ export function Header({ paused, toggle }: { paused: boolean; toggle: () => void
         <div className="shell mast">
           <Brand />
           <nav className={expanded ? 'expanded' : ''} id="links" onClick={() => setExpanded(false)}>
+            <NavLink to="/" end onClick={returnToTop}>Home</NavLink>
             <Link to="/explore">Explore wishes</Link>
             <Link to="/wish-tree">Wish Tree</Link>
             <Link to="/pre-loved">Pre-loved</Link>
