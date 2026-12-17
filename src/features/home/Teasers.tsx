@@ -1,12 +1,18 @@
 import { useState } from 'react'
 import { ArrowRight, Shuffle } from 'lucide-react'
 import { Mail, Snow, Village } from '../../components/Winter'
-import { featured, money, remaining, treeSelection, type Wish } from './board'
+import { money, remaining, treeSelection, type Wish } from './board'
+import { Link } from 'react-router'
+import { useBoard } from '../../services/Board'
 import { Photo } from './Letters'
 
 type Read = { read: (wish: Wish) => void }
 export function Surprise({ read }: Read) {
-  const [pick, setPick] = useState<Wish | null>()
+  const { wishes, mine } = useBoard()
+  const [selection, setPick] = useState<Wish | null>()
+  const pick =
+    selection &&
+    (wishes.find((w) => w.id === selection.id && w.state === 'open' && !mine.includes(w.id)) ?? null)
   return (
     <section className="surprise shell">
       <Mail />
@@ -17,10 +23,11 @@ export function Surprise({ read }: Read) {
           onSubmit={(e) => {
             e.preventDefault()
             const budget = Number(new FormData(e.currentTarget).get('amount')) * 100
-            const options = featured.filter(
-              (w) => w.state === 'open' && remaining(w) > 0 && remaining(w) <= budget,
+            const options = wishes.filter(
+              (w) =>
+                !mine.includes(w.id) && w.state === 'open' && remaining(w) > 0 && remaining(w) <= budget,
             )
-            const pool = options.length > 1 ? options.filter((w) => w !== pick) : options
+            const pool = options.length > 1 ? options.filter((w) => w.id !== pick?.id) : options
             setPick(pool[Math.floor(Math.random() * pool.length)] ?? null)
           }}
         >
@@ -62,8 +69,9 @@ const positions = [
   [49, 77],
   [64, 70],
 ] as const
-const choices = treeSelection(featured)
+
 export function TreePreview({ read }: Read) {
+  const choices = treeSelection(useBoard().wishes)
   return (
     <section id="tree">
       <Snow />
@@ -118,7 +126,14 @@ export function TreePreview({ read }: Read) {
         </div>
         <div>
           <h2>The Wish Tree</h2>
-          <p>These letters are close to coming true. Tap an ornament to see who you could help.</p>
+          <p>
+            {choices.length
+              ? 'These letters are close to coming true. Tap an ornament to see who you could help.'
+              : 'No nearly funded letters yet. Every contribution helps.'}
+          </p>
+          <Link to="/wish-tree" className="btn yellow w-fit mx-auto mb-5">
+            Visit the Wish Tree <ArrowRight />
+          </Link>
           {choices.map((w) => (
             <button className="tree-link" key={w.id} onClick={() => read(w)}>
               <Photo wish={w} />

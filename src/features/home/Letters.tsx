@@ -1,6 +1,6 @@
 import { ArrowRight, Heart, Leaf, MapPin, RotateCcw } from 'lucide-react'
 import { CategoryArt } from '../../components/CategoryArt'
-import { categories, featured, money, remaining, type Category, type Wish } from './board'
+import { categories, money, remaining, type Category, type Wish } from './board'
 
 export type Filter = Category | 'Pre-loved' | 'All'
 type Choose = (filter: Filter) => void
@@ -23,6 +23,8 @@ export function Categories({ filter, choose }: { filter: Filter; choose: Choose 
 }
 
 export function Photo({ wish }: { wish: Wish }) {
+  if (wish.art === 6)
+    return <img className="photo custom" src={wish.photo || '/gift.svg'} alt={wish.title} />
   return (
     <div
       className="photo"
@@ -36,9 +38,10 @@ export function Funding({ wish }: { wish: Wish }) {
   if (!wish.targetPaise)
     return (
       <p className="used">
-        <Leaf size={19} /> A pre-loved item is welcome
+        <Leaf size={19} /> {wish.state === 'matched' ? 'Gift matched' : 'A pre-loved item is welcome'}
       </p>
     )
+  if (wish.targetPaise < 0) return <p className="used">Add a price to preview funding</p>
   return (
     <div className="funding">
       <div className="flex justify-between">
@@ -54,24 +57,84 @@ export function Funding({ wish }: { wish: Wish }) {
       >
         <div style={{ width: (100 * wish.raisedPaise) / wish.targetPaise + '%' }} />
       </div>
-      <strong>{money(remaining(wish))} left</strong>
+      <strong>{remaining(wish) ? money(remaining(wish)) + ' left' : 'Fully pledged'}</strong>
     </div>
   )
 }
-export function Letters({
-  filter,
-  choose,
-  read,
-  save,
-}: {
-  filter: Filter
-  choose: Choose
-  read: (w: Wish) => void
-  save: () => void
-}) {
-  const list = featured.filter(
-    (w) => filter === 'All' || w.category === filter || (filter === 'Pre-loved' && !w.targetPaise),
+import { Link, useNavigate, useLocation } from 'react-router'
+import { useBoard } from '../../services/Board'
+export function Save({ wish: w }: { wish: Wish }) {
+  const { saved, api, profile } = useBoard()
+  const navigate = useNavigate(),
+    location = useLocation()
+  const active = saved.includes(w.id)
+  return (
+    <button
+      className="save"
+      aria-label={(active ? 'Unsave ' : 'Save ') + w.title}
+      aria-pressed={active}
+      onClick={() => {
+        if (!profile)
+          return navigate('/login', { state: { back: location.pathname + location.search, save: w.id } })
+        void api.execute({ kind: 'save', id: w.id, saved: !active }).catch((err) => alert(err.message))
+      }}
+    >
+      <Heart size={20} fill={active ? 'currentColor' : 'none'} />
+    </button>
   )
+}
+export function Card({ wish: w, preview = false }: { wish: Wish; preview?: boolean }) {
+  const { mine } = useBoard()
+  const read = useNavigate()
+  const link = '/wish/' + w.id
+  const canGive = w.state === 'open' && !mine.includes(w.id)
+  return (
+    <article className="postcard">
+      <div className="paper-head">
+        <button
+          className="polaroid"
+          aria-label={'Read ' + w.title}
+          disabled={preview}
+          onClick={() => read(link)}
+        >
+          <Photo wish={w} />
+        </button>
+        <div className="stamp" aria-hidden="true">
+          <CategoryArt index={categories.indexOf(w.category)} />
+        </div>
+        {!preview && <Save wish={w} />}
+      </div>
+      <small>
+        {w.category} · {w.targetPaise ? 'New' : 'Pre-loved'}
+      </small>
+      <h3>
+        <button disabled={preview} onClick={() => read(link)}>
+          {w.title}
+        </button>
+      </h3>
+      <p className="location">
+        {w.name} <MapPin size={15} /> {w.city}
+      </p>
+      <p className="story">{w.story}</p>
+      <Funding wish={w} />
+      {!preview && (
+        <Link
+          className={'btn ' + (w.targetPaise ? 'red' : 'green')}
+          to={canGive ? link + '?give=' + w.id : link}
+        >
+          {canGive ? (w.targetPaise ? 'Be my Santa' : 'Offer this gift') : 'View letter'} <ArrowRight />
+        </Link>
+      )}
+    </article>
+  )
+}
+export function Letters({ filter, choose }: { filter: Filter; choose: Choose }) {
+  const { wishes } = useBoard()
+  const list = wishes
+    .filter(
+      (w) => filter === 'All' || w.category === filter || (filter === 'Pre-loved' && !w.targetPaise),
+    )
+    .slice(0, 6)
   return (
     <section className="letters" id="letters">
       <div className="shell">
@@ -85,36 +148,12 @@ export function Letters({
         </div>
         <div className="cards">
           {list.map((w) => (
-            <article className="postcard" key={w.id}>
-              <div className="paper-head">
-                <button className="polaroid" aria-label={'Read ' + w.title} onClick={() => read(w)}>
-                  <Photo wish={w} />
-                </button>
-                <div className="stamp" aria-hidden="true">
-                  <CategoryArt index={categories.indexOf(w.category)} />
-                </div>
-                <button className="save" aria-label={'Save ' + w.title} onClick={save}>
-                  <Heart size={20} />
-                </button>
-              </div>
-              <small>
-                {w.category} · {w.targetPaise ? 'New' : 'Pre-loved'}
-              </small>
-              <h3>
-                <button onClick={() => read(w)}>{w.title}</button>
-              </h3>
-              <p className="location">
-                {w.name} <MapPin size={15} /> {w.city}
-              </p>
-              <p className="story">{w.story}</p>
-              <Funding wish={w} />
-              <button className={'btn ' + (w.targetPaise ? 'red' : 'green')} onClick={() => read(w)}>
-                {w.targetPaise ? 'Be my Santa' : 'Offer this gift'}
-                <ArrowRight />
-              </button>
-            </article>
+            <Card key={w.id} wish={w} />
           ))}
         </div>
+        <Link className="btn green mx-auto w-fit mt-9" to="/explore">
+          Explore all wishes <ArrowRight />
+        </Link>
         {!list.length && (
           <div className="empty" role="status">
             <CategoryArt index={6} />

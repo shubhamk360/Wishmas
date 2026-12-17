@@ -1,0 +1,414 @@
+.page {
+  padding-block: 48px 68px;
+  min-height: 70svh;
+}
+.page h1,
+.winter-page h1 {
+  font-size: clamp(32px, 4.6vw, 68px);
+  text-shadow: none;
+  line-height: 1.06;
+  color: var(--color-pine);
+  margin-bottom: 32px;
+}
+.page .sub {
+  text-align: center;
+  font-size: 18px;
+  margin: -14px auto 26px;
+  max-width: 39em;
+}
+.sheet {
+  background: #fffdf6;
+  border: 2px solid #f1dfbd;
+  border-radius: 24px;
+  box-shadow:
+    0 6px #ebd9b7,
+    0 9px 24px #82441e0d;
+  padding: clamp(20px, 3vw, 40px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sheet h2,
+.compose h2 {
+  font-size: clamp(26px, 2.5vw, 36px);
+}
+.script {
+  font: 700 32px/1 var(--font-note);
+  color: var(--color-cherry);
+}
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.fields label {
+  font-weight: 800;
+  display: block;
+  min-width: 0;
+}
+.fields :is(input:not([type='checkbox'], [type='range']), select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  font:
+    400 16px/1.35 Nunito,
+    sans-serif;
+  background: #fff;
+  border: 1.5px solid #ccd6c8;
+  padding: 11px 12px;
+  border-radius: 13px;
+  margin-top: 5px;
+}
+.fields input[type='file']::file-selector-button {
+  font-weight: 700;
+  cursor: pointer;
+  color: #075441;
+  margin-right: 8px;
+}
+.fields label.check,
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.row-actions {
+  gap: 17px;
+  flex-wrap: wrap;
+}
+.fields input[type='checkbox'] {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.fields input {
+  accent-color: #0b7259;
+}
+.fields small {
+  font-size: 14px;
+  color: #42584e;
+}
+.text-link {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: #a6102a;
+}
+[role='alert'] {
+  color: #ac1031;
+  font-weight: bold;
+}
+.pair,
+.compose,
+.scrapbook,
+.detail,
+.auth-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+.compose {
+  grid-template-columns: 1.45fr 1fr;
+  gap: 6%;
+  max-width: 1060px;
+  margin: auto;
+  align-items: start;
+}
+.compose aside {
+  position: sticky;
+  top: 28px;
+}
+.compose aside h2 {
+  text-align: center;
+  margin: 0 0 22px;
+}
+.compose form,
+.auth-layout form {
+  border: 6px solid transparent;
+  background:
+    linear-gradient(#fffdf6, #fffdf6) padding-box,
+    repeating-linear-gradient(
+        135deg,
+        #ee615c 0 14px,
+        white 14px 25px,
+        #75b5bf 25px 39px,
+        white 39px 50px
+      )
+      border-box;
+}
+.photo.custom {
+  background: none;
+  object-fit: contain;
+  mix-blend-mode: normal;
+}
+.postcard,
+.detail,
+.giving,
+.entry {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.postcard h3 button {
+  text-align: left;
+}
+button:disabled {
+  opacity: 0.67;
+  cursor: default;
+}
+.postcard button:disabled {
+  opacity: 1;
+}
+.winter-page {
+  isolation: isolate;
+  position: relative;
+  min-height: 83svh;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 29% 45%, #f9493c, #c10e30 74%);
+  padding: 85px 0 120px;
+}
+.auth-layout {
+  align-items: center;
+  gap: 7%;
+  max-width: 1060px;
+}
+.winter-page h1 {
+  color: #ffda56;
+  text-align: center;
+  text-shadow: 0 5px #a7102b;
+}
+.auth-layout form h2 {
+  text-align: center;
+}
+.auth-layout form > .btn {
+  margin: 5px 0;
+}
+.filters3.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 14px;
+  align-items: end;
+  padding: 24px;
+  background: #e1f2e6;
+  border-radius: 24px;
+  margin: 20px auto 35px;
+}
+.filters3 .text-link {
+  padding: 12px;
+}
+.page .empty svg {
+  width: 112px;
+}
+.detail {
+  align-items: center;
+  gap: 5%;
+  max-width: 960px;
+  margin: 2% auto;
+}
+.detail-photo {
+  position: relative;
+  background: #ffeacb;
+  border: 10px solid white;
+  border-bottom-width: 30px;
+  transform: rotate(-3deg);
+  box-shadow: 0 4px 16px #5e331524;
+  padding: 22px;
+}
+.detail-photo .photo {
+  max-width: 320px;
+}
+.detail-photo .save {
+  top: 8px;
+  left: 8px;
+}
+.detail h1 {
+  font-size: clamp(33px, 4vw, 52px);
+  margin: 0;
+}
+.scrapbook {
+  gap: 26px;
+  margin-top: 32px;
+}
+.scrapbook h2 {
+  margin-bottom: 16px;
+}
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-top: 1px dashed #b5c4b7;
+}
+.entry :is(img, .photo) {
+  width: 76px;
+  flex: none;
+  margin: 0;
+  border-radius: 14px;
+}
+.entry > div {
+  min-width: 0;
+}
+.page .impact {
+  border-radius: 24px;
+}
+.giving-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-right: 20px;
+}
+.giving-title .photo {
+  width: 80px;
+  margin: 0;
+  flex: none;
+}
+.giving-title h2 {
+  font-size: 27px;
+}
+.giving form {
+  gap: 10px;
+}
+.giving form .btn {
+  margin-top: 4px;
+}
+.quick {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.quick button {
+  border: 1px solid #b0c7bd;
+  background: white;
+  padding: 8px 6px;
+  flex: auto;
+  border-radius: 13px;
+  font-weight: bold;
+}
+.quick [aria-pressed='true'] {
+  background: var(--color-pine);
+  color: white;
+}
+.track div {
+  transition: width 0.25s;
+}
+.celebrate {
+  text-align: center;
+  overflow: hidden;
+}
+.celebrate img {
+  margin: auto;
+  animation: bob 2.5s infinite;
+}
+.celebrate .text-link {
+  display: block;
+  margin-top: 20px;
+}
+.celebrate > div[aria-hidden] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.celebrate i {
+  position: absolute;
+  width: 9px;
+  height: 15px;
+  top: -20px;
+  animation: fall 2s both;
+}
+@media (min-width: 961px) and (max-width: 1080px) {
+  .mast nav,
+  .mast .actions {
+    gap: 12px;
+    font-size: 14px;
+  }
+  .mast .brand {
+    font-size: 29px;
+  }
+}
+@media (max-width: 800px) {
+  .page {
+    padding: 30px 0 48px;
+  }
+  .auth-layout,
+  .compose,
+  .detail,
+  .scrapbook {
+    grid-template-columns: 100%;
+    gap: 28px;
+    max-width: 510px;
+    margin: auto;
+  }
+  .auth-layout > div img {
+    width: 160px;
+    margin: auto;
+  }
+  .auth-layout h1 {
+    margin-bottom: 14px;
+  }
+  .winter-page {
+    padding: 55px 0 70px;
+  }
+  .scrapbook {
+    margin-top: 26px;
+  }
+  .detail-photo {
+    max-width: 310px;
+    width: 100%;
+    margin: auto;
+  }
+  .compose aside {
+    position: static;
+  }
+  .compose .postcard {
+    max-width: 380px;
+    margin: auto;
+  }
+  .filters3.fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 15px;
+    gap: 9px;
+  }
+  .page .impact svg {
+    display: none;
+  }
+}
+@media (max-width: 410px) {
+  .pair {
+    grid-template-columns: 100%;
+  }
+  .filters3.fields select {
+    padding-inline: 5px;
+  }
+  .giving-title .photo {
+    width: 55px;
+  }
+  .page .impact b {
+    font-size: 20px;
+  }
+  .page .impact {
+    font-size: 13px;
+  }
+  .giving .quick button {
+    font-size: 14px;
+  }
+}
+.paused .snow i {
+  display: none;
+}
+.entry img.photo {
+  display: block;
+}
+.giving .track div {
+  animation: none;
+}
+@media (max-width: 360px) {
+  .page .flourish {
+    font-size: 26px;
+  }
+  .page .impact {
+    gap: 5px;
+  }
+  .page .impact > div {
+    overflow-wrap: anywhere;
+  }
+}

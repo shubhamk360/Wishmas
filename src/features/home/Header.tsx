@@ -4,26 +4,18 @@ import santa from '../../assets/santa.webp'
 import { Lights, Mail, Snow, Village } from '../../components/Winter'
 import { countdown } from './board'
 
-export type Info = 'create' | 'login' | 'how'
+import { Link } from 'react-router'
+import { useBoard } from '../../services/Board'
 export function Brand() {
   return (
-    <a className="brand" href="#top" aria-label="Wishmas home">
+    <Link className="brand" to="/" aria-label="Wishmas home">
       <img src="/gift.svg" width="48" height="48" alt="" />
       Wish<span>mas</span>
-    </a>
+    </Link>
   )
 }
-export function Header({
-  paused,
-  toggle,
-  open,
-  reset,
-}: {
-  paused: boolean
-  toggle: () => void
-  open: (value: Info) => void
-  reset: (used?: boolean) => void
-}) {
+export function Header({ paused, toggle }: { paused: boolean; toggle: () => void }) {
+  const { profile } = useBoard()
   const [expanded, setExpanded] = useState(false)
   return (
     <>
@@ -43,36 +35,24 @@ export function Header({
         <div className="shell mast">
           <Brand />
           <nav className={expanded ? 'expanded' : ''} id="links" onClick={() => setExpanded(false)}>
-            <a href="#letters" onClick={() => reset()}>
-              Explore wishes
-            </a>
-            <a href="#tree">Wish Tree</a>
-            <a href="#letters" onClick={() => reset(true)}>
-              Pre-loved
-            </a>
-            <button onClick={() => open('how')}>How it works</button>
+            <Link to="/explore">Explore wishes</Link>
+            <Link to="/wish-tree">Wish Tree</Link>
+            <Link to="/pre-loved">Pre-loved</Link>
+            <Link to="/how-it-works">How it works</Link>
           </nav>
           <div className="actions">
-            <button
+            <Link
               className="signin"
-              aria-label="Sign in"
-              onClick={() => {
-                setExpanded(false)
-                open('login')
-              }}
+              to={profile ? '/dashboard' : '/login'}
+              aria-label={profile ? 'My Christmas' : 'Sign in'}
+              onClick={() => setExpanded(false)}
             >
               <UserRound />
-              <span>Sign in</span>
-            </button>
-            <button
-              className="btn red"
-              onClick={() => {
-                setExpanded(false)
-                open('create')
-              }}
-            >
+              <span>{profile ? 'My Christmas' : 'Sign in'}</span>
+            </Link>
+            <Link className="btn red" to="/create" onClick={() => setExpanded(false)}>
               <Gift /> Make a wish
-            </button>
+            </Link>
             <button
               id="menu"
               aria-label="Toggle menu"
@@ -88,7 +68,7 @@ export function Header({
     </>
   )
 }
-export function Hero({ create, explore }: { create: () => void; explore: () => void }) {
+export function Hero() {
   return (
     <section className="hero">
       <Lights />
@@ -109,14 +89,14 @@ export function Hero({ create, explore }: { create: () => void; explore: () => v
             Share a Christmas wish, chip in for a gift, or give something you’ve loved a second home.
           </p>
           <div className="hero-actions">
-            <a href="#letters" className="btn yellow" onClick={explore}>
+            <Link to="/explore" className="btn yellow">
               <Compass />
               Explore wishes
-            </a>
-            <button className="btn outline-btn" onClick={create}>
+            </Link>
+            <Link className="btn outline-btn" to="/create">
               <WandSparkles />
               Make a wish
-            </button>
+            </Link>
           </div>
         </div>
         <div className="artwork">
