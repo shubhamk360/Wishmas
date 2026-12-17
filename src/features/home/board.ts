@@ -13,6 +13,10 @@ export type Category = (typeof categories)[number]
 export interface Wish {
   id: string
   art: number
+  photo?: string
+  url?: string
+  version?: number
+  created?: number
   title: string
   name: string
   city: string
@@ -50,14 +54,16 @@ export const featured: Wish[] = rows
 export const remaining = (wish: Wish) => wish.targetPaise - wish.raisedPaise
 export const money = (paise: number) => '₹' + (paise / 100).toLocaleString('en-IN')
 
+export function nearly(w: Wish) {
+  return (
+    w.state === 'open' &&
+    remaining(w) > 0 &&
+    (remaining(w) <= 50000 || w.raisedPaise * 4 >= w.targetPaise * 3)
+  )
+}
 export function treeSelection(wishes: Wish[]) {
   return wishes
-    .filter(
-      (w) =>
-        w.state === 'open' &&
-        remaining(w) > 0 &&
-        (remaining(w) <= 50_000 || w.raisedPaise * 4 >= w.targetPaise * 3),
-    )
+    .filter(nearly)
     .sort((a, b) => remaining(a) - remaining(b) || a.id.localeCompare(b.id))
     .slice(0, 5)
 }
