@@ -1,5 +1,19 @@
 # Wishmas
 
+## React homepage preview · Phases 1 and 2
+
+Use Node 24 and npm. Run `npm ci` on a fresh checkout, then `npm run dev` and open [the homepage](http://127.0.0.1:5173/). This preview works without Python, AWS credentials or Docker. It reads six fictional letters from src/assets/seed.json. Categories filter these letters. Surprise Me draws from letters within the remaining budget. The tree teaser highlights open wishes at least 75% funded or with ₹500 or less left, up to five.
+
+Sign-in, saving, posting and gift actions explain how to open the separate [SAM fallback](http://127.0.0.1:3000/). Those links require SAM running on this Mac. The preview does not sync or write data. The fallback still has the original completed-gift tree.
+
+Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:e2e` (requires Google Chrome), and `npm run build`. The new build writes to root dist/ and leaves app/dist/ untouched. Use `npm run preview` to serve the build. Fredoka and Caveat are bundled via Fontsource under the SIL Open Font License, with licenses in public/. The Santa art, product images, Nunito and gift icon are copies of the original project assets.
+
+### AWS preparation
+
+On the development Mac, Node 24.13 and npm 11.6 resolved the frontend and an npm dry run of Amplify Gen 2 backend 1.25.1 and backend-cli 1.10.1. This is a dependency check only. Amplify and the AWS CLI are not installed in the project. No AWS authentication or provisioning is needed here. For the later cloud stage, follow [AWS CLI v2 installation](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) and [Amplify developer access](https://docs.amplify.aws/react/start/account-setup/). Use a named, non-root profile with temporary credentials. Review permissions, region, costs and cleanup before authorizing any sandbox or deployment.
+
+## Original prototype and verified SAM fallback
+
 Community gifting for cold mornings and Christmas wishes. Someone can request an item with a product link, story and photo. Other visitors can cover part of the cost, finish a wish or offer a pre-loved item.
 
 This is a hackathon demo with fictional examples. No payment, shipping, identity verification or home address collection is implemented. Use fictional public details only. The server keeps your account activity. Saved hearts are per profile on this browser. The private static preview uses two simulated profiles and browser storage. Run the Python version for password-based accounts.
@@ -65,7 +79,7 @@ Keep this prototype local. It reads the full board and stores compact JPEGs with
 
 Open this extracted folder in Codex. A useful first prompt is “Read AGENTS.md, README.md and app/wish.py. Run the unit tests, start the SAM local API, run smoke.py, and explain the two-donor race in this code. Keep the changes local.”
 
-Use a fresh Git repository during the event. Commit your own changes as you work and preserve genuine timestamps. Keep secrets, personal information and databases out of Git. Refer to [the official rules](https://www.wemakedevs.org/aws/rules) before submitting.
+Keep the existing Git history and preserve genuine timestamps. Keep secrets, personal information and databases out of Git. Refer to [the official rules](https://www.wemakedevs.org/aws/rules) before submitting.
 
 ## Credits
 
