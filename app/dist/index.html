@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#086044">
+<title>Wishmas • Community Christmas gifts</title>
+<link rel="icon" href="gift.svg">
+<link rel="preload" href="bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="strip"><span class="spark">✦</span><span id="countdown"></span><span class="spark">✦</span><button id="pause" aria-label="Pause animations" title="Pause animations"></button></div>
+<header><div class="wrap nav">
+<a class="logo" href="./" aria-label="Wishmas home"><img src="gift.svg" alt="">Wish<span>mas</span></a>
+<nav><a href="#wishes" id="browse">Explore wishes</a><a href="#tree">Wish Tree</a><button data-action="how">How it works</button></nav>
+<div class="actions"><button class="plain" id="account" data-action="account" aria-label="Sign in"><i data-icon="user"></i><span>Sign in</span></button><button class="btn red" data-action="create"><i data-icon="gift"></i>Make a wish</button><button id="menu" aria-label="Toggle menu" aria-expanded="false"><i data-icon="menu"></i></button></div>
+</div></header>
+<main>
+<section class="hero">
+<div id="lights" aria-hidden="true"></div><div id="snow" aria-hidden="true"></div>
+<div class="wrap stage">
+<div class="intro">
+<h1>Make a wish.<br><span>Be a Santa.<svg viewBox="0 0 420 23" preserveAspectRatio="none" aria-hidden="true"><path d="M4 18Q164 -7 414 13 Q420 16 412 18 Q186 6 6 22Z" fill="#fff9e8"/></svg></span></h1>
+<p>Share a Christmas wish, chip in for a gift, or pass on something you’ve loved.</p>
+<div class="row"><a class="btn yellow" href="#wishes"><i data-icon="compass"></i>Explore wishes</a><button class="btn outline" data-action="create"><i data-icon="wand"></i>Make a wish</button></div>
+</div>
+<div class="scene"><img src="santa.webp" fetchpriority="high" alt="Santa and a little reindeer sharing a gift beneath the Christmas tree"></div>
+</div>
+<svg class="drift" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true"><path fill="#fffaf0" d="M0 14Q112 -4 231 22T497 22T807 23T1116 23T1440 14V46H0Z"/></svg>
+</section>
+<section class="wrap board" id="wishes">
+<h2><span class="rays"></span>Christmas wishes<span class="rays flip"></span></h2>
+<div class="tools">
+<div class="filters"><button data-filter="all" class="active">All wishes</button><button data-filter="fund">Chip in</button><button data-filter="used">Pre-loved</button><button data-filter="saved"><i data-icon="heart"></i>Saved</button></div>
+<div class="options">
+<label class="search"><i data-icon="search"></i><input type="search" id="search" placeholder="Search wishes" aria-label="Search wishes"></label>
+<label class="select"><i data-icon="filter"></i><select id="budget" aria-label="Budget by amount left to fund"><option value="">Any budget</option><option value="500">₹500 or less</option><option value="1000">Up to ₹1,000</option><option value="2000">Up to ₹2,000</option><option value="5000">Up to ₹5,000</option></select></label>
+</div></div>
+<div id="notice" role="status"></div>
+<div id="grid"></div>
+</section>
+<section id="tree">
+<div class="wrap evergreen">
+<div class="fir">
+<svg viewBox="0 0 420 440" aria-hidden="true">
+<defs>
+ <linearGradient id="leaves" x2=".45" y2="1"><stop stop-color="#2bad78"/><stop offset="1" stop-color="#027454"/></linearGradient>
+ <linearGradient id="gold" x2=".65" y2="1"><stop stop-color="#fff795"/><stop offset="1" stop-color="#ffb51c"/></linearGradient>
+</defs>
+<ellipse cx="210" cy="412" rx="195" ry="19" fill="#d2f7fc"/>
+<ellipse cx="210" cy="406" rx="177" ry="14" fill="white"/>
+<g stroke-linejoin="round" stroke="#063e34" stroke-width="5">
+<path fill="#ab583e" d="M188 340h44v68h-44z"/>
+<path fill="url(#leaves)" d="M211 108Q149 250 24 364Q14 383 69 375Q88 404 142 381Q215 414 278 380Q340 402 356 374Q419 380 392 359Q272 225 211 108Z"/>
+<path fill="url(#leaves)" d="M210 85Q173 158 68 276Q50 303 114 291Q158 318 211 297Q263 318 307 290Q367 306 354 280Q267 179 210 85Z"/>
+<path fill="url(#leaves)" d="M210 78Q136 165 102 202Q79 228 135 218Q159 242 211 226Q271 245 288 217Q342 227 318 201Q251 125 210 78Z"/>
+<path fill="url(#leaves)" d="M210 33Q166 105 141 130Q118 163 166 150Q202 180 249 151Q299 159 282 132Q246 96 210 33Z"/>
+</g>
+<g fill="none" stroke="#ffdb69" stroke-width="4" stroke-linecap="round">
+<path d="M166 115Q210 139 259 108M131 185Q204 220 286 170M99 260Q213 306 318 242M60 341Q221 399 358 323" stroke-dasharray="1 12" stroke-width="6"/>
+<path stroke-width="2" d="M166 115Q210 139 259 108M131 185Q204 220 286 170M99 260Q213 306 318 242M60 341Q221 399 358 323"/>
+</g>
+<g fill="#fffdfa"><path d="M138 139Q191 105 210 49Q242 103 278 129Q256 130 233 108Q215 122 196 99Q176 132 138 139M99 214Q126 184 143 159Q163 204 99 214M272 224Q300 245 351 282Q284 283 272 224M38 353L98 293Q107 335 38 353Z"/></g>
+<path class="treestar" fill="url(#gold)" stroke="#ffad21" stroke-width="4" stroke-linejoin="round" d="M210 6L224 35L258 39L233 62L239 93L210 77L179 93L186 61L161 38L194 34Z"/>
+<g fill="#fff8bd"><path id="gleam" d="M104 98l4 15 12 4-12 4-4 15-4-15-13-4 13-4Z"/>
+<use href="#gleam" x="222" y="-56"/><use href="#gleam" x="263" y="83"/><use href="#gleam" x="-54" y="117"/><use href="#gleam" x="179" y="199"/><use href="#gleam" x="11" y="171"/><use href="#gleam" x="101" y="49"/></g>
+</svg>
+<div id="baubles"></div>
+<img src="gift.svg" class="parcel" alt=""><img src="gift.svg" class="parcel right" alt="">
+</div>
+<div class="treeText"><div class="eyebrow" id="lit"></div>
+<h2>The Wish Tree</h2>
+<p>Every fully pledged wish or pre-loved match adds a light. Tap an ornament to read its story.</p>
+<div id="storyList"></div><button id="moreStories" hidden></button>
+<button class="btn yellow" data-action="explore"><i data-icon="gift"></i>Find a wish</button>
+</div>
+</div>
+</section>
+</main>
+<footer><img src="gift.svg" width="36" alt=""><b>Wishmas</b><span id="mode">Demo • No real payments or deliveries</span><button data-action="how">How it works</button></footer>
+<dialog aria-labelledby="title"><button class="close" aria-label="Close" data-action="close"><i data-icon="close"></i></button><div id="content"></div><div role="alert" id="error"></div></dialog>
+<script src="config.js"></script><script src="app.js" type="module"></script>
+</body></html>

@@ -1,0 +1,1 @@
+window.WISH_API = "";

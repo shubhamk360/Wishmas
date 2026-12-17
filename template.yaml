@@ -1,0 +1,58 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Wishmas hackathon demo with conditional wish updates
+Resources:
+  Wishes:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      TimeToLiveSpecification:
+        AttributeName: expires
+        Enabled: true
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+  Wishmas:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      Architectures: [arm64]
+      CodeUri: app/
+      Handler: wish.handler
+      MemorySize: 256
+      Timeout: 12
+      Environment:
+        Variables:
+          WISH_TABLE: !Ref Wishes
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:Scan]
+              Resource: !GetAtt Wishes.Arn
+      Events:
+        Home:
+          Type: HttpApi
+          Properties:
+            Path: /
+            Method: GET
+        Files:
+          Type: HttpApi
+          Properties:
+            Path: /{proxy+}
+            Method: GET
+        Board:
+          Type: HttpApi
+          Properties:
+            Path: /api/wishes
+            Method: GET
+        Update:
+          Type: HttpApi
+          Properties:
+            Path: /api/wishes
+            Method: POST
+Outputs:
+  WishmasURL:
+    Value: !Sub "https://${ServerlessHttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/"

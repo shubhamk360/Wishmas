@@ -1,0 +1,71 @@
+# Wishmas
+
+Community gifting for cold mornings and Christmas wishes. Someone can request an item with a product link, story and photo. Other visitors can cover part of the cost, finish a wish or offer a pre-loved item.
+
+This is a hackathon demo with fictional examples. No payment, shipping, identity verification or home address collection is implemented. Use fictional public details only. The server keeps your account activity. Saved hearts are per profile on this browser. The private static preview uses two simulated profiles and browser storage. Run the Python version for password-based accounts.
+
+## Run the full demo on your Mac
+
+From the extracted Wishmas folder in Terminal, run
+
+```sh
+python3 -m unittest -v
+python3 run.py
+```
+
+Open [Wishmas on port 8000](http://127.0.0.1:8000/) in a regular window and a private window. Choose Sign in, then Create an account. Use separate fictional usernames in each window and passwords unique to this demo. Post in the first window and refresh the second. A requester cannot fund their own wish. Pledge in the second window, refresh the first and open My activity. Finish the balance and select See your ornament. A matched pre-loved offer also lights the tree. The two illustrated sample stories are excluded from the count. Sign out from My activity. Python 3.10+ is recommended. No npm install or credentials are needed. Stop with Control-C. The shared SQLite file is demo.sqlite. To start a fresh demo, stop the server and move that file outside the project. Use a fresh browser profile for a clean personal history.
+
+## Record the AWS version
+
+The [event brief](https://www.wemakedevs.org/aws/winter) lists AWS SAM CLI as an eligible open-source tool. Show the actual AWS SAM terminal and a successful update in your video. Using the plain Python server or private preview alone does not demonstrate AWS.
+
+1. Install [AWS SAM CLI for macOS](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html) for Apple silicon. Start Docker Desktop. The template targets arm64 for an M-series Mac.
+2. In the extracted project directory, run the following commands. The first run may download the Python Lambda runtime image.
+
+```sh
+sam --version
+docker info
+sam local start-api --template template.yaml --warm-containers EAGER --port 3000
+```
+
+3. Open [the SAM app](http://127.0.0.1:3000/). In a second terminal in the same directory, run the check below. It creates two test accounts, posts a fictional scarf, checks permission errors, covers the price, rejects duplicate funding and signs out. Restart the SAM container before recording if you want to clear these temporary accounts and the scarf.
+
+```sh
+python3 smoke.py
+```
+
+4. Record a new wish in the browser. Briefly show the template, the running SAM routes and the terminal entry for the pledge. The local Lambda handler uses temporary SQLite inside its warm container. It may reset when the container restarts. Keep the server running during filming. See [SAM local start-api](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-cli-command-reference-sam-local-start-api.html).
+
+This path needs verification on a machine with SAM and Docker. No AWS resources have been deployed. If you run SAM locally, describe it as local Lambda and API Gateway emulation with SQLite. Do not claim a live DynamoDB deployment.
+
+## How the code fits together
+
+| File | Purpose |
+| --- | --- |
+| app/dist/index.html and style.css | Responsive layout, animated lights, snow, controls and cards |
+| app/dist/app.js | Posting, search, filtering, saving, pledging and offers |
+| app/dist/tree.js | Clickable ornaments, sample stories and completed wish links |
+| app/dist/seed.json | Six fictional wishes |
+| app/dist/config.js | Standalone preview defaults to browser storage. The Python handler overrides this route to enable the shared API. |
+| app/wish.py | HTTP API v2 handler, validation, conditional updates and static assets |
+| run.py | Local HTTP adapter for the same handler |
+| template.yaml | AWS SAM definition for API Gateway HTTP API, Lambda and DynamoDB |
+| test_wish.py | Local handler tests, including a simulated DynamoDB conflict |
+| smoke.py | Exercises a running local API |
+
+GET /api/wishes reads the board plus personal activity when signed in. POST /api/wishes accepts register, login, logout, create, pledge or offer. The server stores a salted PBKDF2 hash for each demo password. A random bearer token stays in browser session storage. The server stores its hash, expires it after eight hours and invalidates it at sign-out. The server calculates the balance using whole rupees. Each successful update increments the version. If two requests read the same version, at most one conditional write succeeds. The other gets HTTP 409 and must refresh. Seed wishes are saved on their first change.
+
+Keep this prototype local. It reads the full board and stores compact JPEGs with the wishes. The AWS template includes a DynamoDB adapter, tested with a mock only. Public deployment would open registration and incur possible costs. Before a public launch consider Cognito for managed sign-in and recovery, server-side rate limits, abuse reporting, pagination, S3 for media, verified payment processing, cost controls and a private delivery workflow.
+
+## Continue in Codex
+
+Open this extracted folder in Codex. A useful first prompt is “Read AGENTS.md, README.md and app/wish.py. Run the unit tests, start the SAM local API, run smoke.py, and explain the two-donor race in this code. Keep the changes local.”
+
+Use a fresh Git repository during the event. Commit your own changes as you work and preserve genuine timestamps. Keep secrets, personal information and databases out of Git. Refer to [the official rules](https://www.wemakedevs.org/aws/rules) before submitting.
+
+## Credits
+
+- Shubham Kole supplied the idea, user flows and design direction. [Kidology](https://www.hellokidology.in/) inspired the seasonal visual treatment. No Kidology files are bundled.
+- ChatGPT and OpenAI Codex assisted with planning, implementation, documentation and tests. OpenAI image generation produced the Santa illustration and fictional product images.
+- Nunito by The Nunito Project Authors, SIL Open Font License 1.1. See app/dist/OFL.txt.
+- AWS SAM CLI and Docker are separate local tools. The optional cloud adapter imports the AWS SDK for Python (Boto3) from Lambda. No vendor SDK source is bundled.
