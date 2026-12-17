@@ -7,5 +7,9 @@ import '@fontsource/caveat/latin-700.css'
 import './styles/main.css'
 
 createRoot(document.getElementById('root')!).render(
-  <StrictMode><BrowserRouter><Home /></BrowserRouter></StrictMode>
+  <StrictMode>
+    <BrowserRouter>
+      <Home />
+    </BrowserRouter>
+  </StrictMode>,
 )
