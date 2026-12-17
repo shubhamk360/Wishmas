@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import { Link, Routes, Route, useLocation, useSearchParams } from 'react-router'
 import { MotionConfig, useReducedMotion } from 'motion/react'
 import { Account, Protect } from '../features/account/Account'
-import { Dashboard } from '../features/account/Dashboard'
+import { Delivery, Postcard } from '../features/account/Delivery'
+import { Dashboard, AddressBook, Inbox } from '../features/account/Dashboard'
 import { Create } from '../features/wishes/Create'
 import { Explore } from '../features/wishes/Explore'
 import { Detail } from '../features/wishes/Detail'
@@ -21,19 +22,15 @@ function How() {
         <Mail className="w-24 mx-auto" />
         <h3>Send a letter</h3>
         <p>
-          Choose a new gift with a price or ask for a pre-loved item. Share only a fictional first name,
-          city and story.
+          Choose a new gift, a pre-loved item or simulated group gifting. Only use fictional details.
         </p>
         <h3>Be a Santa</h3>
         <p>
-          Chip in from ₹1 or cover the balance. Have an item to spare? Tell the requester about it. They
-          can accept one offer from My Christmas.
+          Offer a new product or an item you own. The requester approves one Santa and a fictional
+          delivery location. Simulate ordering and shipment, then let the recipient confirm receipt.
         </p>
         <h3>Pick an ornament</h3>
-        <p>
-          The Wish Tree features up to five open letters with ₹500 or less left or at least 75% funded.
-          Finished letters move to Completed in Explore.
-        </p>
+        <p>Discover physical gifts and nearly completed group letters.</p>
         <p>Everything stays in this browser profile. Payments and delivery are simulated.</p>
         <Link className="btn red" to="/explore">
           Find a letter
@@ -63,6 +60,38 @@ export function App() {
         <Header paused={stopped} toggle={() => setPaused(!stopped)} />
         <main id="content">
           <Routes>
+            <Route
+              path="/dashboard/notifications"
+              element={
+                <Protect>
+                  <Inbox />
+                </Protect>
+              }
+            />
+            <Route
+              path="/dashboard/addresses"
+              element={
+                <Protect>
+                  <AddressBook />
+                </Protect>
+              }
+            />
+            <Route
+              path="/postcard/:id"
+              element={
+                <Protect>
+                  <Postcard />
+                </Protect>
+              }
+            />
+            <Route
+              path="/delivery/:id"
+              element={
+                <Protect>
+                  <Delivery />
+                </Protect>
+              }
+            />
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Account key="login" mode="login" />} />
             <Route path="/register" element={<Account key="register" mode="register" />} />

@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router'
 import { useBoard } from '../../services/Board'
 import { editable } from '../../services/rules'
-import { Photo, Funding, Save } from '../home/Letters'
+import { Options, Gallery, Card, Funding, Save } from '../home/Letters'
 export function Detail() {
   const { id } = useParams(),
     navigate = useNavigate()
@@ -21,14 +21,17 @@ export function Detail() {
     <section className="page shell">
       <div className="detail sheet">
         <div className="detail-photo">
-          <Photo wish={w} />
+          <Gallery wish={w} />
           <Save wish={w} />
         </div>
         <div className="fields">
           <small>
-            {w.category} · {w.targetPaise ? 'New' : 'Pre-loved'}
+            {w.category} · {[w.brand, w.colour, w.size].filter(Boolean).join(' · ')}
           </small>
           <h1>{w.title}</h1>
+          <p>
+            {w.specs} {w.alternatives && 'Similar alternatives welcome.'}
+          </p>
           <p className="script">Dear Santa,</p>
           <p>{w.story}</p>
           <strong>
@@ -36,7 +39,8 @@ export function Detail() {
           </strong>
           {w.url && (
             <a className="text-link" href={w.url} target="_blank" rel="noopener noreferrer nofollow">
-              View product on {new URL(w.url).hostname}
+              Inspect only · Opening this link does not reserve or order a gift. View on{' '}
+              {new URL(w.url).hostname}
             </a>
           )}
           <Funding wish={w} />
@@ -69,21 +73,27 @@ export function Detail() {
               </Link>
             </>
           ) : (
-            w.state === 'open' &&
+            (w.state === 'open' || w.state === 'group') &&
             (sent.some((o) => o.wishId === id && o.status === 'pending') ? (
               <Link className="text-link" to="/dashboard">
                 Offer pending · See my gifts
               </Link>
             ) : (
-              <Link className="btn red" to={'?give=' + w.id}>
-                {w.targetPaise ? 'Be my Santa' : 'Offer this gift'}
-              </Link>
+              <Options wish={w} />
             ))
           )}
           <Link className="text-link" to="/explore">
             Explore wishes
           </Link>
         </div>
+      </div>
+      <div className="cards mt-10">
+        {wishes
+          .filter((r) => r.category === w.category && r.id !== id && r.state === 'open')
+          .slice(0, 3)
+          .map((r) => (
+            <Card key={r.id} wish={r} />
+          ))}
       </div>
     </section>
   )

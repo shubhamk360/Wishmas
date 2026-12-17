@@ -1,5 +1,16 @@
 import { useState } from 'react'
-import { Menu, X, UserRound, Gift, Pause, Play, Snowflake, Compass, WandSparkles } from 'lucide-react'
+import {
+  Bell,
+  Menu,
+  X,
+  UserRound,
+  Gift,
+  Pause,
+  Play,
+  Snowflake,
+  Compass,
+  WandSparkles,
+} from 'lucide-react'
 import santa from '../../assets/santa.webp'
 import { Lights, Mail, Snow, Village } from '../../components/Winter'
 import { countdown } from './board'
@@ -22,7 +33,8 @@ export function Brand() {
   )
 }
 export function Header({ paused, toggle }: { paused: boolean; toggle: () => void }) {
-  const { profile } = useBoard()
+  const { profile, notices, muted } = useBoard()
+  const count = notices.filter((n) => !n.read).length
   const [expanded, setExpanded] = useState(false)
   return (
     <>
@@ -30,6 +42,16 @@ export function Header({ paused, toggle }: { paused: boolean; toggle: () => void
         <Snowflake size={17} />
         {countdown(new Date())}
         <Snowflake size={17} />
+        {profile && (
+          <Link
+            className="inline-flex items-center"
+            aria-label="Notifications"
+            to="/dashboard/notifications"
+          >
+            <Bell size={16} />
+            {!muted && count > 0 && count}
+          </Link>
+        )}
         <button aria-label={paused ? 'Play animations' : 'Pause animations'} onClick={toggle}>
           {paused ? <Play size={16} /> : <Pause size={16} />}
         </button>
@@ -42,7 +64,9 @@ export function Header({ paused, toggle }: { paused: boolean; toggle: () => void
         <div className="shell mast">
           <Brand />
           <nav className={expanded ? 'expanded' : ''} id="links" onClick={() => setExpanded(false)}>
-            <NavLink to="/" end onClick={returnToTop}>Home</NavLink>
+            <NavLink to="/" end onClick={returnToTop}>
+              Home
+            </NavLink>
             <Link to="/explore">Explore wishes</Link>
             <Link to="/wish-tree">Wish Tree</Link>
             <Link to="/pre-loved">Pre-loved</Link>
@@ -93,9 +117,7 @@ export function Hero() {
               </svg>
             </span>
           </h1>
-          <p>
-            Share a Christmas wish, chip in for a gift, or give something you’ve loved a second home.
-          </p>
+          <p>Everyone deserves a Santa. Anyone can be one.</p>
           <div className="hero-actions">
             <Link to="/explore" className="btn yellow">
               <Compass />

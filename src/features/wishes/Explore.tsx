@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router'
 import { useBoard } from '../../services/Board'
 import { Card } from '../home/Letters'
-import { categories, remaining, nearly } from '../home/board'
+import { methods, available, categories, remaining, nearly } from '../home/board'
 import { Mail } from '../../components/Winter'
 
 export function Explore({ used = false }: { used?: boolean }) {
@@ -28,17 +28,17 @@ export function Explore({ used = false }: { used?: boolean }) {
   )
   const list = wishes.filter(
     (w) =>
-      (!used || !w.targetPaise) &&
+      (!used || methods(w).includes('used')) &&
       (!get('category') || get('category') === w.category) &&
       (!get('city') || get('city') === w.city) &&
-      (!get('type') || get('type') === (w.targetPaise ? 'New' : 'Pre-loved')) &&
-      (!get('budget') || (w.state === 'open' && remaining(w) <= Number(get('budget')) * 100)) &&
+      (!get('type') || methods(w).includes(get('type') === 'New' ? 'direct' : 'used')) &&
+      (!get('budget') || (available(w) && remaining(w) <= Number(get('budget')) * 100)) &&
       [w.title, w.story, w.name, w.category, w.city]
         .join(' ')
         .toLowerCase()
         .includes(get('search').trim().toLowerCase()) &&
       (!get('show') ||
-        get('show') === (w.state === 'open' ? 'Open' : 'Completed') ||
+        get('show') === (available(w) ? 'Open' : w.state === 'reserved' ? 'Reserved' : 'Completed') ||
         (get('show') === 'Nearly funded' && nearly(w)) ||
         (get('show') === 'Saved' && saved.includes(w.id))),
   )

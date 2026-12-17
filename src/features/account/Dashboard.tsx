@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Addresses, Decision, useAction } from './Delivery'
 import { Link, useNavigate } from 'react-router'
 import { useBoard } from '../../services/Board'
 import { money } from '../home/board'
@@ -7,7 +7,7 @@ import { Mail } from '../../components/Winter'
 export function Dashboard() {
   const { profile, wishes, api, mine, saved, gifts, sent, received, messages } = useBoard()
   const navigate = useNavigate()
-  const [error, fail] = useState('')
+  const run = useAction()
   const lookup = (id: string) => wishes.find((w) => w.id === id)
   const title = (id: string) => (
     <Link className="text-link" to={'/wish/' + id}>
@@ -23,9 +23,7 @@ export function Dashboard() {
           <div>
             {title(w.id)}
             <div>
-              {w.state === 'open' && w.targetPaise
-                ? money(w.raisedPaise) + ' of ' + money(w.targetPaise)
-                : w.state}
+              {w.state === 'group' ? money(w.raisedPaise) + ' of ' + money(w.targetPaise) : w.state}
             </div>
           </div>
         </div>
@@ -33,40 +31,56 @@ export function Dashboard() {
   const offers = (inbox: boolean) =>
     (inbox ? received : sent).map((o) => (
       <div className="entry" key={o.id}>
-        {o.photo && <img src={o.photo} alt="Offered item" />}
         <div>
           {title(o.wishId)} · <strong>{o.status}</strong>
           <p>
             {inbox ? 'From ' + o.from + ' · ' : ''}
-            {o.condition} · {o.note}
+            {o.method === 'direct' ? 'New gift' : o.condition} · {o.note}
           </p>
-          {inbox && o.status === 'pending' && (
-            <div className="row-actions mt-3">
-              {[true, false].map((accept) => (
-                <button
-                  key={String(accept)}
-                  className={accept ? 'btn green' : 'text-link'}
-                  onClick={async () => {
-                    try {
-                      await api.execute({ kind: 'decide', accept, id: o.id })
-                    } catch (e) {
-                      fail((e as Error).message)
-                    }
-                  }}
-                >
-                  {accept ? 'Accept' : 'Decline'}
-                </button>
-              ))}
-            </div>
+          {o.method !== 'direct' && (
+            <>
+              <b>{o.itemName}</b>
+              <p>{o.details}</p>
+              <div className="flex flex-wrap">
+                {[o.photo, ...(o.photos ?? [])].map(
+                  (src, i) =>
+                    src && (
+                      <a href={src} download="item.jpg" key={i}>
+                        <img src={src} alt="Offered item" />
+                      </a>
+                    ),
+                )}
+              </div>
+            </>
+          )}
+          <p>{o.message}</p>
+          {inbox && o.status === 'pending' && <Decision offer={o} />}
+          {!inbox && o.status === 'pending' && (
+            <button
+              className="text-link"
+              onClick={() => run({ kind: 'delivery', op: 'withdraw', id: o.id })}
+            >
+              Withdraw offer
+            </button>
+          )}
+          <Link className="text-link block" to={'/delivery/' + o.id}>
+            {o.stage ? 'Delivery · ' + o.stage : 'Review offer'}
+          </Link>
+          {o.card && (
+            <Link className="text-link" to={'/postcard/' + o.id}>
+              Open postcard
+            </Link>
           )}
         </div>
       </div>
     ))
   const sections = [
     ['My wishes', collection(mine)],
+    ['Received offers', offers(true)],
+    ['My gifting', offers(false)],
     ['Saved wishes', collection(saved)],
     [
-      'My contributions',
+      'Group contributions · simulated',
       gifts.map((g, i) => (
         <div key={i} className="entry">
           <div>
@@ -78,8 +92,7 @@ export function Dashboard() {
         </div>
       )),
     ],
-    ['My offers', offers(false)],
-    ['Received offers', offers(true)],
+
     [
       'Christmas mail',
       messages.map((m, i) => (
@@ -115,22 +128,26 @@ export function Dashboard() {
       <section className="impact">
         <Mail className="w-24" />
         <div>
-          <b>{money(gifts.reduce((s, g) => s + g.amount, 0))}</b> contributed
+          <b>{sent.filter((o) => o.status === 'completed').length}</b>Delivered
         </div>
         <div>
-          <b>
-            {
-              new Set([...gifts, ...sent.filter((o) => o.status === 'accepted')].map((g) => g.wishId))
-                .size
-            }
-          </b>
-          wishes helped
+          <b>{received.filter((o) => o.status === 'completed').length}</b>Wishes received
         </div>
         <div>
-          <b>{saved.length}</b>saved letters
+          <b>{sent.filter((o) => o.card).length}</b>Postcards received
+        </div>
+        <div>
+          <b>{money(gifts.reduce((s, g) => s + g.amount, 0))}</b> Simulated
         </div>
       </section>
-      {error && <p role="alert">{error}</p>}
+      <div className="row-actions justify-center my-6">
+        <Link className="text-link" to="/dashboard/addresses">
+          My addresses
+        </Link>
+        <Link className="text-link" to="/dashboard/notifications">
+          Notifications
+        </Link>
+      </div>
       <div className="scrapbook">
         {sections.map(([heading, items]) => (
           <section className="sheet" key={heading}>
@@ -138,7 +155,72 @@ export function Dashboard() {
             {items.length ? items : <p>Nothing here yet.</p>}
           </section>
         ))}
+        <section className="sheet">
+          <h2>Postcard collection</h2>
+          {[...sent, ...received]
+            .filter((o) => o.card)
+            .map((o) => (
+              <Link key={o.id} className="text-link block" to={'/postcard/' + o.id}>
+                {sent.includes(o) ? 'Received' : 'Sent'} · {lookup(o.wishId)?.title}
+              </Link>
+            ))}
+        </section>
       </div>
+      {api.reset && (
+        <button
+          className="text-link mt-12"
+          onClick={() => {
+            if (confirm('Erase this browser’s demo accounts and letters?'))
+              void api.reset?.().then(() => location.reload())
+          }}
+        >
+          Reset local demo
+        </button>
+      )}
     </section>
+  )
+}
+export function Inbox() {
+  const { notices, muted } = useBoard(),
+    run = useAction()
+  return (
+    <div className="page shell">
+      <section className="sheet fields max-w-xl mx-auto">
+        <h2>Christmas notifications</h2>
+        <Link className="text-link" to="/dashboard">
+          My Christmas
+        </Link>
+        <button className="text-link" onClick={() => run({ kind: 'mute', value: !muted })}>
+          {muted ? 'Show' : 'Hide'} unread count
+        </button>
+        <button className="text-link" onClick={() => run({ kind: 'read' })}>
+          Mark all as read
+        </button>
+        {!notices.length && <p>Your mailbox is quiet.</p>}
+        {notices.map((n) => (
+          <div key={n.id}>
+            <Link to="/dashboard" onClick={() => run({ kind: 'read', id: n.id })}>
+              {n.read ? '' : 'New · '}
+              {n.text}
+            </Link>{' '}
+            {!n.read && (
+              <button className="text-link" onClick={() => run({ kind: 'read', id: n.id })}>
+                Mark as read
+              </button>
+            )}
+          </div>
+        ))}
+      </section>
+    </div>
+  )
+}
+export function AddressBook() {
+  return (
+    <div className="page shell max-w-xl">
+      <Link className="text-link" to="/dashboard">
+        My Christmas
+      </Link>
+      <Addresses />
+    </div>
   )
 }

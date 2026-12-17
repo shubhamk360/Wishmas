@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, Shuffle } from 'lucide-react'
 import { Mail, Snow, Village } from '../../components/Winter'
-import { money, remaining, treeSelection, type Wish } from './board'
+import { cost, surprisePool, treeSelection, type Wish } from './board'
 import { Link } from 'react-router'
 import { useBoard } from '../../services/Board'
 import { Photo } from './Letters'
@@ -18,15 +18,12 @@ export function Surprise({ read }: Read) {
       <Mail />
       <div>
         <h2>Surprise me!</h2>
-        <p>How much can you give? Find a letter you could finish.</p>
+        <p>What’s your shopping budget? Unwrap a gift you could buy.</p>
         <form
           onSubmit={(e) => {
             e.preventDefault()
             const budget = Number(new FormData(e.currentTarget).get('amount')) * 100
-            const options = wishes.filter(
-              (w) =>
-                !mine.includes(w.id) && w.state === 'open' && remaining(w) > 0 && remaining(w) <= budget,
-            )
+            const options = surprisePool(wishes, mine, budget)
             const pool = options.length > 1 ? options.filter((w) => w.id !== pick?.id) : options
             setPick(pool[Math.floor(Math.random() * pool.length)] ?? null)
           }}
@@ -40,7 +37,7 @@ export function Surprise({ read }: Read) {
               min="1"
               max="100000"
               required
-              defaultValue={500}
+              defaultValue={1000}
               onChange={() => setPick(undefined)}
             />
           </label>
@@ -50,12 +47,17 @@ export function Surprise({ read }: Read) {
           </button>
         </form>
         <div aria-live="polite">
-          {pick === null && <p>No letter fits yet. You can still chip in on any open wish.</p>}
+          {pick === null && <p>No letter fits yet. Try a larger shopping budget.</p>}
           {pick && (
-            <button className="picked" key={pick.id} onClick={() => read(pick)}>
-              <Photo wish={pick} />
-              {pick.title} · {money(remaining(pick))} left <ArrowRight />
-            </button>
+            <>
+              <button className="picked" key={pick.id} onClick={() => read(pick)}>
+                <Photo wish={pick} />
+                {pick.title} · {cost(pick)} · View full letter <ArrowRight />
+              </button>
+              <Link className="btn green" to={'/wish/' + pick.id + '?give=' + pick.id}>
+                Gift This
+              </Link>
+            </>
           )}
         </div>
       </div>
@@ -119,7 +121,7 @@ export function TreePreview({ read }: Read) {
               style={{ left: positions[i]![0] + '%', top: positions[i]![1] + '%' }}
               key={w.id}
               aria-label={'Read ' + w.title + ' on the Wish Tree'}
-              title={w.title + ' · ' + money(remaining(w)) + ' left'}
+              title={w.title + ' · ' + cost(w)}
               onClick={() => read(w)}
             />
           ))}
@@ -129,7 +131,7 @@ export function TreePreview({ read }: Read) {
           <p>
             {choices.length
               ? 'These letters are close to coming true. Tap an ornament to see who you could help.'
-              : 'No nearly funded letters yet. Every contribution helps.'}
+              : 'The next letters will appear here soon.'}
           </p>
           <Link to="/wish-tree" className="btn yellow w-fit mx-auto mb-5">
             Visit the Wish Tree <ArrowRight />
@@ -137,7 +139,7 @@ export function TreePreview({ read }: Read) {
           {choices.map((w) => (
             <button className="tree-link" key={w.id} onClick={() => read(w)}>
               <Photo wish={w} />
-              {w.title} · {money(remaining(w))} left <ArrowRight size={19} />
+              {w.title} · {cost(w)} <ArrowRight size={19} />
             </button>
           ))}
         </div>

@@ -2,9 +2,9 @@ import { useState, useRef, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { X } from 'lucide-react'
 import { useBoard } from '../../services/Board'
-import { Upload } from '../../components/Upload'
+import { Album } from '../../components/Upload'
 import { Funding, Photo } from '../home/Letters'
-import { money, remaining, type Wish } from '../home/board'
+import { methods, available, money, remaining, type Wish } from '../home/board'
 import type { Action, Item } from '../../services/contracts'
 
 export function Give({ wish }: { wish: Wish }) {
@@ -16,7 +16,12 @@ export function Give({ wish }: { wish: Wish }) {
   const [version] = useState(wish.version ?? 0)
   const left = remaining(wish) / 100
   const [value, set] = useState(String(Math.min(left, 500)))
-  const [photo, change] = useState('')
+  const [images, change] = useState<string[]>([])
+  const [method] = useState(
+    () => methods(wish).find((m) => m === params.get('method')) ?? methods(wish)[0],
+  )
+  const group = method === 'group',
+    direct = method === 'direct'
   const [uploading, setUploading] = useState(false)
   const [error, fail] = useState('')
   const [busy, wait] = useState(false)
@@ -26,6 +31,7 @@ export function Give({ wish }: { wish: Wish }) {
   function close() {
     const next = new URLSearchParams(params)
     next.delete('give')
+    next.delete('method')
     update(next, { replace: true })
   }
   useEffect(() => {
@@ -35,7 +41,7 @@ export function Give({ wish }: { wish: Wish }) {
   }, [])
   const blocked = mine.includes(wish.id)
     ? 'This is your letter. Someone else can help.'
-    : wish.state !== 'open'
+    : !available(wish)
       ? 'This wish is complete.'
       : (wish.version ?? 0) !== version
         ? 'This letter changed. Reopen it for the current balance.'
@@ -75,11 +81,11 @@ export function Give({ wish }: { wish: Wish }) {
             <img src="/gift.svg" width="95" alt="" />
             <h2 id="giving-title">{success}</h2>
             <p>
-              {wish.targetPaise
+              {group
                 ? money(amount * 100) + ' pledged for ' + wish.name + '.'
                 : 'Your offer is awaiting a decision from ' + wish.name + '.'}
             </p>
-            {wish.targetPaise > 0 && <Funding wish={wish} />}
+            {group && <Funding wish={wish} />}
             <small>Demo only. No payment or delivery took place.</small>
             <button className="btn green" onClick={close}>
               Continue browsing
@@ -115,7 +121,7 @@ export function Give({ wish }: { wish: Wish }) {
                   e.preventDefault()
                   if (lock.current || uploading) return
                   const form = new FormData(e.currentTarget)
-                  const action: Action = wish.targetPaise
+                  const action: Action = group
                     ? {
                         kind: 'give',
                         id: wish.id,
@@ -129,9 +135,17 @@ export function Give({ wish }: { wish: Wish }) {
                         kind: 'offer',
                         id: wish.id,
                         item: {
-                          photo,
-                          condition: form.get('condition') as Item['condition'],
-                          note: String(form.get('note')).trim(),
+                          method: direct ? 'direct' : 'used',
+                          photo: images[0] ?? '',
+                          photos: images.slice(1),
+                          anonymous: form.has('anonymous'),
+                          message: String(form.get('message') ?? ''),
+                          itemName: String(form.get('item') ?? ''),
+                          details: ['Brand', 'Size', 'Colour', 'Age', 'Wear', 'Defects']
+                            .map((k) => k + ' · ' + String(form.get(k) || '—'))
+                            .join(' / '),
+                          condition: direct ? 'Unused' : (form.get('condition') as Item['condition']),
+                          note: direct ? 'New gift from retailer' : String(form.get('note')).trim(),
                         },
                       }
                   if (action.kind === 'offer' && !action.item.note)
@@ -141,11 +155,7 @@ export function Give({ wish }: { wish: Wish }) {
                   try {
                     await api.execute(action)
                     done(
-                      !wish.targetPaise
-                        ? 'Offer sent!'
-                        : amount === left
-                          ? 'Wish fulfilled!'
-                          : 'Thank you, Santa!',
+                      !group ? 'Offer sent!' : amount === left ? 'Wish fulfilled!' : 'Thank you, Santa!',
                     )
                   } catch (err) {
                     fail((err as Error).message)
@@ -155,7 +165,7 @@ export function Give({ wish }: { wish: Wish }) {
                   }
                 }}
               >
-                {wish.targetPaise ? (
+                {group ? (
                   <>
                     <label>
                       Your pledge (₹)
@@ -223,23 +233,54 @@ export function Give({ wish }: { wish: Wish }) {
                   </>
                 ) : (
                   <>
+                    {direct ? (
+                      <p>
+                        Once approved, you would buy this gift independently. Demo only. Do not place a
+                        real order.
+                      </p>
+                    ) : (
+                      <>
+                        <label>
+                          Item name
+                          <input name="item" required defaultValue={wish.title} maxLength={80} />
+                        </label>
+                        <label>
+                          Condition
+                          <select name="condition">
+                            <option>Like new</option>
+                            <option>Gently used</option>
+                            <option>Unused</option>
+                            <option>Used but functional</option>
+                            <option>Other</option>
+                          </select>
+                        </label>
+                        <Album onBusy={setUploading} images={images} change={change} />
+                        <div className="pair">
+                          {['Brand', 'Size', 'Colour', 'Age', 'Wear', 'Defects'].map((k) => (
+                            <label key={k}>
+                              {k}
+                              <input name={k} maxLength={45} />
+                            </label>
+                          ))}
+                        </div>
+                        <label>
+                          Description
+                          <textarea
+                            name="note"
+                            required
+                            maxLength={180}
+                            placeholder="Size, fit and signs of wear"
+                          />
+                        </label>
+                      </>
+                    )}
                     <label>
-                      Condition
-                      <select name="condition">
-                        <option>Like new</option>
-                        <option>Gently used</option>
-                        <option>Well used</option>
-                      </select>
+                      Christmas message (optional)
+                      <textarea name="message" maxLength={180} />
                     </label>
-                    <Upload onBusy={setUploading} photo={photo} change={change} />
-                    <label>
-                      Description
-                      <textarea
-                        name="note"
-                        required
-                        maxLength={180}
-                        placeholder="Size, fit and signs of wear"
-                      />
+                    <label className="check">
+                      <input name="anonymous" type="checkbox" />
+                      Appear as Secret Santa
                     </label>
                   </>
                 )}
@@ -248,11 +289,8 @@ export function Give({ wish }: { wish: Wish }) {
                   note.
                 </small>
                 {error && <span role="alert">{error}</span>}
-                <button
-                  className="btn red"
-                  disabled={busy || uploading || (!!wish.targetPaise && !valid)}
-                >
-                  {busy ? 'Sending…' : wish.targetPaise ? 'Confirm pledge' : 'Send offer'}
+                <button className="btn red" disabled={busy || uploading || (group && !valid)}>
+                  {busy ? 'Sending…' : group ? 'Confirm pledge' : 'Send offer'}
                 </button>
               </form>
             )}

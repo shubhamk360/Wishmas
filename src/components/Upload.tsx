@@ -69,3 +69,42 @@ export function Upload({
     </div>
   )
 }
+
+export function Album({
+  images,
+  change,
+  onBusy,
+}: {
+  images: string[]
+  change: (x: string[]) => void
+  onBusy: (v: boolean) => void
+}) {
+  return (
+    <div>
+      {images.length < 4 && (
+        <Upload photo="" change={(src) => change([...images, src])} onBusy={onBusy} />
+      )}
+      <div className="thumbnails">
+        {images.map((src, i) => (
+          <div key={i}>
+            <button
+              type="button"
+              aria-pressed={!i}
+              onClick={() => change([src, ...images.filter((_, j) => j !== i)])}
+            >
+              <img src={src} alt={'Set primary ' + (i + 1)} />
+            </button>
+            <button
+              type="button"
+              className="text-link block"
+              onClick={() => change(images.filter((_, j) => j !== i))}
+            >
+              Remove photo
+            </button>
+          </div>
+        ))}
+      </div>
+      <small>Up to four photos. Tap to make one the cover.</small>
+    </div>
+  )
+}

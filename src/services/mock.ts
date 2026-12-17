@@ -1,3 +1,4 @@
+import { demo } from './fixtures'
 import { blank, expire, reveal } from './delivery'
 import { credentials, profileSchema, type Adapter } from './contracts'
 import { apply, initial, snapshot, type Records } from './rules'
@@ -25,6 +26,7 @@ async function access<T>(write: boolean, run: (db: Store) => T): Promise<T> {
       try {
         const data: Store = request.result ?? { ...initial(), accounts: {}, sessions: {} }
         if (!data.grants) Object.assign(data, blank())
+        demo(data)
         expire(data)
         result = run(data)
         if (write) store.put(data, 1)
@@ -52,6 +54,7 @@ async function digest(password: string, salt: string) {
   )
   return Array.from(new Uint8Array(bits)).join('-')
 }
+const ready = access(true, () => undefined)
 const token = () => sessionStorage.getItem(key) ?? localStorage.getItem(key) ?? ''
 function identity(db: Store) {
   const session = db.sessions[token()]
@@ -61,14 +64,23 @@ export const mock: Adapter = {
   delivery: (id) => access(false, (db) => reveal(db, identity(db), id)),
   ...(import.meta.env.DEV
     ? {
+        demo: async (role: 'rahul' | 'priya') => {
+          const id = crypto.randomUUID()
+          await access(true, (db) => {
+            db.sessions[id] = { user: 'demo-' + role, until: Date.now() + 28800000 }
+          })
+          sessionStorage.setItem(key, id)
+        },
         reset: () =>
           access(true, (db) => {
             Object.assign(db, initial(), { accounts: {}, sessions: {} })
-            location.reload()
           }),
       }
     : {}),
-  read: () => access(false, (db) => snapshot(db, identity(db))),
+  read: async () => {
+    await ready
+    return access(false, (db) => snapshot(db, identity(db)))
+  },
   subscribe(refresh) {
     channel.addEventListener('message', refresh)
     return () => channel.removeEventListener('message', refresh)

@@ -142,6 +142,7 @@ export type Action =
   | { kind: 'mute'; value: boolean }
 export interface Adapter {
   delivery(id: string): Promise<string>
+  demo?(role: 'rahul' | 'priya'): Promise<void>
   reset?(): Promise<void>
   read(): Promise<Board>
   authenticate(input: Login, registration?: Profile, remember?: boolean): Promise<void>

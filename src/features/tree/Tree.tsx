@@ -2,7 +2,7 @@ import { Link, useSearchParams } from 'react-router'
 import { ArrowRight } from 'lucide-react'
 import { Snow, Village } from '../../components/Winter'
 import { useBoard } from '../../services/Board'
-import { treeSelection, money, remaining } from '../home/board'
+import { treeSelection, cost, methods, type Wish } from '../home/board'
 import { Photo } from '../home/Letters'
 import './tree.css'
 
@@ -13,7 +13,16 @@ const positions = [
   [46, 65],
   [72, 71],
 ]
-const hues = ['#f32652', '#ffb21a', '#529afa', '#eb66ad', '#a580ff']
+const hue = (w: Wish) =>
+  methods(w)[0] === 'group'
+    ? '#974bc3'
+    : methods(w)[0] === 'used'
+      ? '#157958'
+      : w.category === 'Education'
+        ? '#2377be'
+        : w.category === 'Winter Essentials'
+          ? '#e73048'
+          : '#bd7700'
 function Evergreen() {
   return (
     <svg viewBox="0 0 560 620" aria-hidden="true">
@@ -130,8 +139,8 @@ export function Tree() {
           <p className="script">A little closer to Christmas</p>
           <h1>The Wish Tree</h1>
           <p>
-            Each ornament holds an open letter with ₹500 or less left, or at least 75% pledged. Pick one
-            to help it come true.
+            Discover winter essentials, school supplies, pre-loved gifts and nearly finished group
+            letters. Pick one to help it come true.
           </p>
         </div>
         <div className="evergreen">
@@ -140,11 +149,11 @@ export function Tree() {
             <button
               key={w.id}
               className="orb"
-              aria-label={'Help ' + w.title + ' · ' + money(remaining(w)) + ' left'}
+              aria-label={'Help ' + w.title + ' · ' + cost(w)}
               style={{
                 left: positions[i]![0] + '%',
                 top: positions[i]![1] + '%',
-                backgroundColor: hues[i],
+                backgroundColor: hue(w),
               }}
               onClick={() => update({ give: w.id })}
             >
@@ -154,7 +163,7 @@ export function Tree() {
                 <strong>
                   {w.title}
                   <br />
-                  {money(remaining(w))} left
+                  {cost(w)}
                 </strong>
               </span>
             </button>
@@ -168,12 +177,12 @@ export function Tree() {
           )}
           {choices.map((w, i) => (
             <button key={w.id} onClick={() => update({ give: w.id })}>
-              <b style={{ background: hues[i] }}>{i + 1}</b>
+              <b style={{ background: hue(w) }}>{i + 1}</b>
               <Photo wish={w} />
               <span>
                 {w.title}
                 <small>
-                  {w.name} · {money(remaining(w))} left
+                  {w.name} · {cost(w)}
                 </small>
               </span>
               <ArrowRight />

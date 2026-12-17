@@ -59,6 +59,23 @@ export function Account({ mode }: { mode: 'register' | 'login' | 'profile' }) {
           }}
         >
           <Mail className="w-16 mx-auto" />
+          {!register && !edit && api.demo && (
+            <div className="row-actions">
+              {(['rahul', 'priya'] as const).map((role) => (
+                <button
+                  key={role}
+                  type="button"
+                  className="text-link"
+                  onClick={async () => {
+                    await api.demo?.(role)
+                    location.assign('/dashboard')
+                  }}
+                >
+                  Demo · {role}
+                </button>
+              ))}
+            </div>
+          )}
           <h2>{edit ? 'Your public details' : register ? 'Create account' : 'Sign in'}</h2>
           <small>
             Local demo only. Use fictional details{!edit ? ' and a unique demo password' : ''}.
