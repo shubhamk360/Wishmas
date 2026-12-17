@@ -28,7 +28,7 @@ export function Explore({ used = false }: { used?: boolean }) {
   )
   const list = wishes.filter(
     (w) =>
-      (!used || methods(w).includes('used')) &&
+      (!used || (w.methods?.includes('used') ?? !w.targetPaise)) &&
       (!get('category') || get('category') === w.category) &&
       (!get('city') || get('city') === w.city) &&
       (!get('type') || methods(w).includes(get('type') === 'New' ? 'direct' : 'used')) &&
@@ -53,7 +53,7 @@ export function Explore({ used = false }: { used?: boolean }) {
       <p className="sub">
         {used
           ? 'Give an item you loved a second home. Requesters choose which offer to accept.'
-          : 'Find a letter by story, city or how much is left to give.'}
+          : 'Find a letter by story, city or shopping budget.'}
       </p>
       <div className="filters3 fields">
         <label>
@@ -70,7 +70,7 @@ export function Explore({ used = false }: { used?: boolean }) {
         {!used && (
           <>
             <label>
-              Budget left (₹)
+              Budget (₹)
               <input
                 type="number"
                 min="0"
@@ -82,7 +82,13 @@ export function Explore({ used = false }: { used?: boolean }) {
             {filter('type', 'Preference', ['New', 'Pre-loved'])}
           </>
         )}
-        {filter('show', 'Show', ['Open', ...(used ? [] : ['Nearly funded']), 'Completed', 'Saved'])}
+        {filter('show', 'Show', [
+          'Open',
+          'Reserved',
+          ...(used ? [] : ['Nearly funded']),
+          'Completed',
+          'Saved',
+        ])}
         <label>
           Sort
           <select value={get('order')} onChange={(e) => change('order', e.target.value)}>

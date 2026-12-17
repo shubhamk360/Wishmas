@@ -152,11 +152,17 @@ export function Card({ wish: w, preview = false }: { wish: Wish; preview?: boole
         {!preview && <Save wish={w} />}
       </div>
       <small>
-        {w.category} ·{' '}
         {[
+          w.category,
           w.size,
           w.colour,
-          methods(w)[0] === 'group' ? 'Group demo' : methods(w)[0] === 'used' ? 'Pre-loved' : '',
+          methods(w)[0] === 'group'
+            ? 'Group demo'
+            : methods(w)[0] === 'used'
+              ? 'Pre-loved'
+              : methods(w).includes('direct')
+                ? 'New gift'
+                : '',
         ]
           .filter(Boolean)
           .join(' · ')}

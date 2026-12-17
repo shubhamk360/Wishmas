@@ -1,5 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router'
 import { useBoard } from '../../services/Board'
+import { product } from '../../services/products'
 import { editable } from '../../services/rules'
 import { Options, Gallery, Card, Funding, Save } from '../home/Letters'
 export function Detail() {
@@ -25,9 +26,7 @@ export function Detail() {
           <Save wish={w} />
         </div>
         <div className="fields">
-          <small>
-            {w.category} · {[w.brand, w.colour, w.size].filter(Boolean).join(' · ')}
-          </small>
+          <small>{[w.category, w.brand, w.colour, w.size].filter(Boolean).join(' · ')}</small>
           <h1>{w.title}</h1>
           <p>
             {w.specs} {w.alternatives && 'Similar alternatives welcome.'}
@@ -37,8 +36,13 @@ export function Detail() {
           <strong>
             {w.name} · {w.city}
           </strong>
-          {w.url && (
-            <a className="text-link" href={w.url} target="_blank" rel="noopener noreferrer nofollow">
+          {w.url && product(w.url) && (
+            <a
+              className="text-link"
+              href={product(w.url)?.url}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+            >
               Inspect only · Opening this link does not reserve or order a gift. View on{' '}
               {new URL(w.url).hostname}
             </a>

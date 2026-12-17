@@ -198,11 +198,12 @@ export function apply(db: Records, user: string, a: Action): string {
     const item = offerSchema.parse(a.item)
     const method = item.method ?? 'used'
     check(w.state === 'open' && methods(w).includes(method), 'This wish is not accepting this method.')
-    notify(db, owner, w.id, method === 'direct' ? 'New gift offer' : 'New pre-loved offer')
+
     check(
       !db.offers.some((o) => o.wishId === w.id && o.donor === user && o.status === 'pending'),
       'You already offered this item.',
     )
+    notify(db, owner, w.id, method === 'direct' ? 'New gift offer' : 'New pre-loved offer')
     db.offers.unshift({
       ...item,
       method,

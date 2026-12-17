@@ -527,3 +527,31 @@ button:disabled {
     transform: none;
   }
 }
+
+@media (max-width: 360px) {
+  .mast .brand {
+    font-size: 21px;
+  }
+  .mast .brand img {
+    width: 29px;
+  }
+  .mast .btn {
+    white-space: nowrap;
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+  .mast .actions {
+    gap: 6px;
+  }
+}
+.thanks img {
+  display: block;
+  width: 50px;
+  transform: rotate(10deg);
+  border: 3px dotted var(--color-cherry);
+  padding: 4px;
+  background: #fffef6;
+}
+.paused .thanks {
+  animation: none;
+}

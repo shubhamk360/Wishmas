@@ -15,7 +15,14 @@ export const photoSchema = z
   .string()
   .max(450000)
   .regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/)
+  .or(
+    z
+      .string()
+      .max(4096)
+      .regex(/^https:\/\/[a-z0-9.-]+\.amazonaws\.com\/images\/[a-f0-9-]{36}\?/),
+  )
   .or(z.literal(''))
+  .or(z.string().regex(/^image:[a-f0-9-]{36}$/))
 export const letterSchema = profileSchema.extend({
   title: text(60),
   story: text(240),
@@ -141,6 +148,9 @@ export type Action =
   | { kind: 'read'; id?: string }
   | { kind: 'mute'; value: boolean }
 export interface Adapter {
+  identify?(url: string): Promise<ReturnType<typeof product>>
+  verify?(email: string, code: string): Promise<void>
+  recover?(email: string, code?: string, password?: string): Promise<void>
   delivery(id: string): Promise<string>
   demo?(role: 'rahul' | 'priya'): Promise<void>
   reset?(): Promise<void>

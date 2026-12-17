@@ -10,11 +10,9 @@ import { Card } from '../home/Letters'
 import { categories, type Wish } from '../home/board'
 import { Album } from '../../components/Upload'
 import { product } from '../../services/products'
-const form = letterSchema
-  .omit({ targetPaise: true })
-  .extend({
-    price: z.string().regex(/^(?:[1-9]\d{0,4}|100000)?$/, 'Enter ₹1 to ₹1,00,000 in whole rupees.'),
-  })
+const form = letterSchema.omit({ targetPaise: true }).extend({
+  price: z.string().regex(/^(?:[1-9]\d{0,4}|100000)?$/, 'Enter ₹1 to ₹1,00,000 in whole rupees.'),
+})
 type Input = z.infer<typeof form>
 export function Create() {
   const { id } = useParams(),
@@ -151,16 +149,23 @@ function Editor({ wish }: { wish?: Wish }) {
               <button
                 type="button"
                 className="text-link"
-                onClick={() =>
-                  tell(
-                    imported
-                      ? imported.name +
-                          ' · ' +
-                          imported.id +
-                          ' · Catalogue access unavailable. Enter the details manually.'
-                      : 'Use a supported HTTPS product link or continue manually.',
-                  )
-                }
+                onClick={async () => {
+                  try {
+                    const imported = api.identify
+                      ? await api.identify(v.url ?? '')
+                      : product(v.url ?? '')
+                    tell(
+                      imported
+                        ? imported.name +
+                            ' · ' +
+                            imported.id +
+                            ' · Catalogue access unavailable. Enter the details manually.'
+                        : 'Use a supported HTTPS product link or continue manually.',
+                    )
+                  } catch {
+                    tell('Import unavailable. Enter the details manually.')
+                  }
+                }}
               >
                 Import product details
               </button>
@@ -274,7 +279,12 @@ function Editor({ wish }: { wish?: Wish }) {
                 {v.name} · {v.city}
               </strong>
               <p>{[imported?.name, v.brand, v.size, v.colour, v.specs].filter(Boolean).join(' · ')}</p>
-              <p>Accepted gifts · {method.join(', ')}</p>
+              <p>
+                Accepted gifts ·{' '}
+                {method
+                  .map((m) => (m === 'direct' ? 'Brand-new' : m === 'used' ? 'Pre-loved' : 'Group demo'))
+                  .join(', ')}
+              </p>
               <small>
                 Check your postcard before publishing. Only fictional information belongs here.
               </small>

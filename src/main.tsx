@@ -8,12 +8,24 @@ import '@fontsource/caveat/latin-700.css'
 import './styles/main.css'
 import './styles/pages.css'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <BrowserRouter>
-      <Provider>
-        <App />
-      </Provider>
-    </BrowserRouter>
-  </StrictMode>,
-)
+const mode = import.meta.env.VITE_WISHMAS_ADAPTER ?? 'mock'
+async function start() {
+  if (!['aws', 'mock'].includes(mode)) throw Error('Invalid adapter')
+  const adapter =
+    mode === 'aws'
+      ? await (await import('./services/aws')).cloud()
+      : (await import('./services/mock')).mock
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <BrowserRouter>
+        <Provider adapter={adapter}>
+          <App />
+        </Provider>
+      </BrowserRouter>
+    </StrictMode>,
+  )
+}
+void start().catch(() => {
+  document.getElementById('root')!.textContent =
+    'Wishmas configuration unavailable. Check the adapter and Amplify outputs.'
+})

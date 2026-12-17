@@ -18,6 +18,59 @@ export function Account({ mode }: { mode: 'register' | 'login' | 'profile' }) {
   const { state } = useLocation()
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false)
+  const [step, go] = useState<'verify' | 'forgot' | 'reset' | ''>('')
+  const [email, rememberEmail] = useState('')
+  if (step)
+    return (
+      <section className="page shell">
+        <form
+          className="sheet fields max-w-xl mx-auto"
+          onSubmit={async (e) => {
+            e.preventDefault()
+            const data = new FormData(e.currentTarget)
+            const code = String(data.get('code') ?? '')
+            try {
+              if (step === 'verify') await api.verify?.(email, code)
+              else await api.recover?.(email, code, String(data.get('password') ?? ''))
+              if (step === 'forgot') {
+                setError('')
+                go('reset')
+                return
+              }
+              go('')
+              setError('')
+              navigate('/login', { state, replace: true })
+            } catch {
+              setError('Check your email, verification code and password requirements.')
+            }
+          }}
+        >
+          <Mail className="w-20 mx-auto" />
+          <h2>{step === 'verify' ? 'Verify email' : 'Reset password'}</h2>
+          <label>
+            Email
+            <input type="email" required value={email} onChange={(e) => rememberEmail(e.target.value)} />
+          </label>
+          {step !== 'forgot' && (
+            <label>
+              Email code
+              <input name="code" required autoComplete="one-time-code" />
+            </label>
+          )}
+          {step === 'reset' && (
+            <label>
+              New password
+              <input name="password" type="password" minLength={10} required />
+            </label>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <button className="btn red">{step === 'forgot' ? 'Send code' : 'Confirm'}</button>
+          <button type="button" className="text-link" onClick={() => go('')}>
+            Back
+          </button>
+        </form>
+      </section>
+    )
   if (!edit && profile && !busy) return <Navigate to="/dashboard" replace />
   return (
     <section className="winter-page">
@@ -53,7 +106,11 @@ export function Account({ mode }: { mode: 'register' | 'login' | 'profile' }) {
               }
               navigate(state?.back || '/dashboard', { replace: true })
             } catch (err) {
-              setError((err as Error).message)
+              if ((err as Error).message === 'VERIFY') {
+                rememberEmail(String(input.email))
+                go('verify')
+                setError('')
+              } else setError((err as Error).message)
               setBusy(false)
             }
           }}
@@ -78,7 +135,9 @@ export function Account({ mode }: { mode: 'register' | 'login' | 'profile' }) {
           )}
           <h2>{edit ? 'Your public details' : register ? 'Create account' : 'Sign in'}</h2>
           <small>
-            Local demo only. Use fictional details{!edit ? ' and a unique demo password' : ''}.
+            {api.verify
+              ? 'AWS development · Use fictional profile details. Passwords need upper and lower case, numbers and a symbol.'
+              : 'Local demo only. Use fictional details and a unique demo password.'}
           </small>
           {(register || edit) && (
             <div className="pair">
@@ -95,7 +154,7 @@ export function Account({ mode }: { mode: 'register' | 'login' | 'profile' }) {
           {!edit && (
             <>
               <label>
-                Demo email
+                {api.verify ? 'Email' : 'Demo email'}
                 <input
                   type="email"
                   name="email"
@@ -116,9 +175,17 @@ export function Account({ mode }: { mode: 'register' | 'login' | 'profile' }) {
                   required
                 />
               </label>
-              <label className="check">
-                <input type="checkbox" name="remember" /> Remember on this browser for 8 hours
-              </label>
+              {api.recover ? (
+                !register && (
+                  <button type="button" className="text-link" onClick={() => go('forgot')}>
+                    Forgot password?
+                  </button>
+                )
+              ) : (
+                <label className="check">
+                  <input type="checkbox" name="remember" /> Remember on this browser for 8 hours
+                </label>
+              )}
             </>
           )}
           {error && <p role="alert">{error}</p>}

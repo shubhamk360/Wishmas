@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Adapter, Board } from './contracts'
-import { mock } from './mock'
 
 const Context = createContext<(Board & { api: Adapter }) | null>(null)
 export function useBoard() {
@@ -8,7 +7,7 @@ export function useBoard() {
   if (!state) throw Error('Missing board')
   return state
 }
-export function Provider({ children, adapter = mock }: { children: ReactNode; adapter?: Adapter }) {
+export function Provider({ children, adapter }: { children: ReactNode; adapter: Adapter }) {
   const [data, set] = useState<Board>()
   const [failed, fail] = useState(false)
   const [api] = useState(() => {
@@ -54,7 +53,8 @@ export function Provider({ children, adapter = mock }: { children: ReactNode; ad
   if (failed)
     return (
       <main className="page">
-        Allow browser storage to open the demo. <button onClick={() => location.reload()}>Retry</button>
+        Could not load Christmas mail. Check the selected adapter and connection.{' '}
+        <button onClick={() => location.reload()}>Retry</button>
       </main>
     )
   if (!data)
