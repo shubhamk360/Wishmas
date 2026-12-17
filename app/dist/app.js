@@ -37,6 +37,11 @@ $('#countdown').textContent=days?`${days} day${days===1?'':'s'} until Christmas`
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'))
 
 const api=window.WISH_API
+if(typeof api!=='string'){
+  $('#notice').innerHTML='Couldn’t load Wishmas settings. <button>Try again</button>'
+  $('#notice button').onclick=()=>location.reload()
+  throw new Error('Missing Wishmas configuration')
+}
 const money=n=>'₹'+Number(n).toLocaleString('en-IN')
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const validLink=url=>{try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password&&u.hostname.includes('.')}catch{return false}}
@@ -315,7 +320,12 @@ async function submit(input){
     const posted=input.action==='create'
     save(posted?{...state,mine:[w.id,...state.mine]}:{...state,gifts:[input,...state.gifts]})
     reset()
-    if(closed(w)){light(w.id);render()}
+    if(closed(w)){
+      light(w.id)
+      render()
+      // Another donor may have finished a different wish while this tab was open.
+      if(api)await refresh()
+    }
     const result=posted?'Wish posted!':input.action==='offer'?'Gift offered!':closed(w)?'Wish fully pledged!':'Thank you, Santa!'
     const note=posted?'Your wish is on the board. Track it in My activity.':input.amount?money(input.amount)+' pledged for '+safe(w.name)+'’s wish.':'Your offer is now matched to '+safe(w.name)+'’s wish.'
     show(`<div class="success"><div id="confetti"></div><img src="gift.svg" alt=""><h2>${result}</h2><p>${note}</p>${progress(w)}<p class="hint">Demo only · No money or items have been sent.</p>${closed(w)?'<button class="btn green" data-action="tree">See your ornament</button><button class="subaction" data-action="explore">Back to wishes</button>':'<button class="btn green" data-action="explore">Back to wishes</button>'}</div>`)
