@@ -238,3 +238,28 @@ test('direct gift, consent, shipment, receipt and private card', async ({ page: 
   await expect(b.locator('.thanks')).toContainText('So warm!')
   await shot(b, 'thank-you')
 })
+
+test('competing approvals from separate tabs leave one reservation', async ({ page, context }) => {
+  const other = await context.newPage()
+  for (const [i, p] of [page, other].entries()) {
+    await p.goto('/login')
+    await p.getByText('Demo · rahul').click()
+    const hats = p.locator('.entry').filter({ hasText: 'Winter hat' }).filter({ hasText: 'pending' })
+    await expect(hats).toHaveCount(2)
+    await hats.nth(i).getByText('Accept', { exact: true }).click()
+    await p.getByLabel('I agree').check()
+  }
+  await Promise.all(
+    [page, other].map((p) =>
+      p.getByText('Approve and reserve').evaluate((button) => (button as HTMLButtonElement).click()),
+    ),
+  )
+  for (const p of [page, other]) {
+    const hats = p.locator('.entry').filter({ hasText: 'Winter hat' })
+    await expect(hats.filter({ hasText: 'accepted' })).toHaveCount(1)
+    await expect(hats.filter({ hasText: 'declined' })).toHaveCount(1)
+  }
+  await page.getByRole('link', { name: 'Notifications' }).first().click()
+  await page.getByText('Mark all as read').click()
+  await expect(page.getByText('Mark as read', { exact: true })).toHaveCount(0)
+})
