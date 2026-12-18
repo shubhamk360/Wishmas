@@ -1,4 +1,26 @@
-# A two-minute Wishmas demo
+# A Christmas letter in under three minutes
+
+Use the local React app on port 5173. Open independent tabs in the same browser profile. In the first select Sign in → Demo · rahul. In the second select Sign in → Demo · priya. Avoid duplicating an authenticated tab. Use a clean throwaway browser profile to repeat without changing existing demo data.
+
+| Time | Show |
+| --- | --- |
+| 0–15s | Santa and the Wish Tree. Everyone deserves a Santa. Anyone can be one. |
+| 15–45s | Rahul writes a jacket letter using a supported full product URL and manually confirmed details. For a shorter run use his available sample leather jacket. |
+| 45–65s | Priya finds the jacket in Explore, chooses Gift This and sends an anonymous offer. |
+| 65–90s | Rahul opens My Christmas, finds the jacket under Received offers, selects Accept, checks the fictional Hostel location and explicitly approves sharing. |
+| 90–115s | Priya opens Delivery · reserved, checks the countdown and views the fictional details. Only inspect a retailer link if present. Simulate Mark as ordered and Mark as shipped. |
+| 115–140s | Rahul confirms receipt and sends a thank-you postcard. Priya opens the postcard and unseals the envelope. |
+| 140–155s | Show a pre-loved boots request and an optional group pledge. Both use the same account. |
+| 155–175s | Show the actual AWS tooling verified in this run. Explain the source, mocked Lambda tests and the separate SAM fallback accurately. |
+
+The sample jacket is fictional and has no checkout link. To demonstrate a retailer button create a new wish with a full Amazon India, Flipkart or Myntra product URL. Never place a real order. To show statistics use a new wish since samples are excluded. Real delivery, email, payment, retailer verification and courier integrations are outside this local demo.
+
+For an alternative photo-offer walkthrough choose I Have Something Similar, provide condition and a demonstration photo, then follow the same approval steps. Skip ordering and mark dispatched. The recipient confirms receipt.
+
+Credit ChatGPT, Codex, OpenAI image generation and the fonts listed in README.md. See the [event brief](https://www.wemakedevs.org/aws/winter) for submission and verification requirements. Confirm actual usage of eligible AWS tools before recording. Do not suggest that the Python SAM fallback runs the React workflows.
+
+## Historical SAM walkthrough
+
 
 | Time | Show | Story |
 | --- | --- | --- |

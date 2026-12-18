@@ -1,12 +1,18 @@
 # Wishmas project context for Codex
 
-## Approved migration through Phase 3
+## Approved through Stage 4 local source
 
-The functional React application lives in src/ with Vite, strict TypeScript, Tailwind and npm. Run npm ci, npm run dev, npm run lint, npm run typecheck, npm test, npm run test:e2e (Chrome) and npm run build. Keep the original app/, Python scripts and SAM template unchanged as an independently runnable fallback until replacement flows are verified. The older stack and completed-tree instructions below describe that fallback only.
+The active product is the strict TypeScript React/Vite app under src/. Direct physical gifts and pre-loved items come first. Simulated group pledges are secondary. Never process payments, place orders or collect actual addresses. The only permissible delivery sites are the built-in fictional choices. Preserve the original art, typography, responsive navigation and reduced-motion support.
 
-The new P0 Wish Tree features up to five open monetary wishes with a positive balance of at most ₹500 OR at least 75% funding, ordered by remaining amount. Never pad the list. Completed and matched stories belong in a separate collection. The homepage features at most six letters from the shared local board. Keep the mock adapter behind src/services/contracts.ts. For multi-user tests use independent tabs on the same origin and leave Remember unchecked. Store integer paise and keep whole-rupee inputs.
+Read README.md, ARCHITECTURE.md, DEMO.md and AWS_SETUP.md. Keep domain rules shared by the mock and Amplify adapters. Use whole-rupee inputs and integer paise. Preserve version and idempotency checks, explicit per-offer consent, 24-hour reservation expiry, grant isolation and recipient-only receipt confirmation. The tree selects at most five available physical or eligible group letters. Never count seed gifts or simulated pledges as physical impact.
 
-The React features use a local mock. See docs/AMPLIFY-PLAN.md for the proposed Amplify Gen 2 replacement. Stop before cloud provisioning. Do not provision AWS resources, run ampx sandbox, bootstrap an AWS environment or deploy without separate cost review and explicit approval. Use temporary non-root credentials. Defer night mode, advanced notifications, image processing, profile management and analytics.
+Run npm run typecheck, npm run lint, npm test, npm run check:lambda, npm run test:e2e and npm run build. Test multiple accounts with independent tabs on the same origin for mock mode. Never reset user data while testing. Preserve meaningful Git history and tool credits.
+
+Stage 5 requires separate approval before AWS login, IAM or billing changes, bootstrap or sandbox creation. Stage 6 requires separate hosting and deployment approval. Never use root credentials or commit environment files, tokens or outputs. Do not represent local AWS tests as deployed verification.
+
+## Historical Python and AWS SAM fallback only
+
+The following original guidance applies to the independent fallback. Leave app/, run.py, smoke.py and template.yaml intact. Its completed tree and contribution-first behavior are historical.
 
 Shubham Kole is building a December 17–20, 2026 Winter Hacks entry. The goal is for a student cycling to early classes to request a warm jacket that several people can fund together. A person with spare winter boots can give the actual pair instead. Keep these two flows easy to demonstrate in under three minutes.
 

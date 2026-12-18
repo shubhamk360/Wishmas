@@ -1,26 +1,28 @@
 # Wishmas
 
-## Functional React application · Phase 3
+**Everyone deserves a Santa. Anyone can be one.**
 
-Use Node 24 and npm. Run `npm ci` on a fresh checkout and `npm run dev`, then open [Wishmas](http://127.0.0.1:5173/). The React app runs independently of the preserved Python and SAM prototype. See [the AWS integration plan](docs/AMPLIFY-PLAN.md) before any cloud work.
+Write a Christmas letter for a specific gift, offer a new product or pass on a pre-loved item. The recipient approves a Santa and confirms receipt. Group gifting is an optional simulation. All prices, orders, tracking, locations and deliveries in this demonstration are fictional. Never enter private details or make a purchase.
 
-### Try a three-person demonstration
+## Run the React application
 
-1. In a new regular tab choose Make a wish and register a fictional requester with a unique demo password of at least ten characters. Leave Remember unchecked. Publish a ₹1,400 cycling jacket and a pre-loved boots request. Use an HTTPS product URL and an optional product image under 8 MB. Edit or remove letters from their detail page before they have activity.
-2. In a fresh tab in the **same browser profile**, type the same URL. Do not duplicate a signed-in tab. Find the jacket in Explore, select Be my Santa, register another fictional user and confirm ₹1,000. Add an anonymous message. The requester's dashboard and the tree update automatically.
-3. In another new tab register a third user and open [Wish Tree](http://127.0.0.1:5173/wish-tree). The ₹400 balance qualifies. Pick the jacket, select Full gift and confirm. Check Completed in Explore. The tree shows up to five open letters with ₹500 or less remaining or at least 75% pledged, smallest balance first.
-4. Offer boots from a donor tab. In the original tab, open My Christmas and accept or decline under Received offers. Use a newly created request because fictional seed letters have no signed-in owner. View sent offers, contribution history and saved letters on each donor's dashboard.
-5. Sign out via My Christmas. Sign back in to verify history. Profile changes supply defaults for future letters. Existing published letters keep their original names and cities.
+Use Node 24 and npm 11. From the repository root run `npm ci` then `npm run dev`. Open [Wishmas](http://127.0.0.1:5173/). The default adapter is mock. For the guided journey see [DEMO.md](DEMO.md).
 
-Browser storage is the entire mock backend. A private window, another browser or a different port has a separate board. Sessions persist across refreshes for eight hours. Remember lets new tabs reuse an account until expiry or sign-out. Only use fictional test data. The mock uses salted PBKDF2 password digests, but a person with access to the browser can inspect or modify all local data. Never reuse a real password. There is no email verification, real payment or delivery. IndexedDB serializes updates and BroadcastChannel refreshes other tabs. The demo stores the complete board in one record, including compact JPEGs. It is for small local tests.
+- The React 19 application uses Vite, strict TypeScript, Tailwind, React Router, Motion, Lucide, React Hook Form and Zod. The illustrations, Fredoka, Nunito, Caveat and reduced-motion controls are preserved.
+- Open separate fresh tabs on the same origin and browser profile. Use the development-only Rahul and Priya shortcuts at Sign in or register fictional users with unique demo passwords. Leave Remember unchecked when using separate accounts. IndexedDB holds the shared board and BroadcastChannel refreshes other tabs. This is browser-local simulation and anyone controlling the browser can inspect the records.
+- Create a letter using a full supported retailer link or skip it for group-only or pre-loved requests. Product identification works without fetching external pages. Enter all unverified details manually. Sample products are illustrative and may have no retailer link.
+- My Christmas contains offers, deliveries, contributions, saved letters, postcards and the fictional address book. The development-only reset button erases **all local demo accounts and records for this origin** after confirmation. Existing Phase 3 accounts are retained on upgrade. Previously matched items remain historical records.
+- Explore is public. Up to six available letters appear on Home. The Wish Tree rotates physical gifts with eligible group wishes. Surprise Me uses a shopping budget. Community counts exclude sample letters and simulated pledges.
 
-For a fresh isolated run use a separate browser profile. Clearing site data permanently removes the local demo accounts and board.
+## Verification
 
-Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:e2e` (requires Google Chrome), and `npm run build`. The new build writes to root dist/ and leaves app/dist/ untouched. Use `npm run preview` to serve the build. Fredoka and Caveat are bundled via Fontsource under the SIL Open Font License, with licenses in public/. The Santa art, product images, Nunito and gift icon are copies of the original project assets.
+Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run check:lambda`, `npm run test:e2e` and `npm run build`. Playwright requires Chrome. It captures desktop and narrow screenshots in test-results. Root dist is separate from app/dist.
 
-### AWS preparation
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the state machine and data boundaries and [AWS_SETUP.md](AWS_SETUP.md) for Stage 4 local source and later approval gates. No cloud deployment or live AWS integration is claimed. The API and delivery controls are intended for a small, fictional hackathon demonstration. Do not enable real residential data, payments or private address exchange with minors.
 
-On the development Mac, Node 24.13 and npm 11.6 resolved the frontend and an npm dry run of Amplify Gen 2 backend 1.25.1 and backend-cli 1.10.1. This is a dependency check only. Amplify and the AWS CLI are not installed in the project. No AWS authentication or provisioning is needed here. For the later cloud stage, follow [AWS CLI v2 installation](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) and [Amplify developer access](https://docs.amplify.aws/react/start/account-setup/). Use a named, non-root profile with temporary credentials. Review permissions, region, costs and cleanup before authorizing any sandbox or deployment.
+## Credits
+
+ChatGPT and OpenAI Codex assisted with design, implementation, testing and documentation. OpenAI image generation supplied the original Santa and product art. The [Kidology storefront](https://www.hellokidology.in/) inspired the festive aesthetic. Fredoka and Caveat are bundled via Fontsource under the SIL Open Font License. See public/ for licenses and the original credits below.
 
 ## Original prototype and verified SAM fallback
 

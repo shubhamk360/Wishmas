@@ -1,3 +1,7 @@
+# Historical Phase 3 proposal
+
+Superseded by [the implemented local architecture](../ARCHITECTURE.md) and [AWS setup and approval gates](../AWS_SETUP.md). The following is retained for design history only.
+
 # Wishmas on Amplify Gen 2
 
 This is a proposal. The React app currently uses IndexedDB. No Amplify stack, account permissions or credentials have been created by this work.
