@@ -4,6 +4,12 @@ Everyone deserves a Santa. Anyone can be one.
 
 The React app and the independent Python/SAM prototype have separate data and delivery semantics. Only the React implementation supports the new flows.
 
+## Deployment
+
+[Wishmas](https://wishmas.amplify.app/) uses an existing Amplify Gen 3 frontend linked to GitHub main and a separate Amplify Gen 2 sandbox in Sydney. Hosting builds the Vite client. The spa_fallback setting in amplify.jsonc serves index.html for unmatched extensionless routes while preserving static files. The hosted build selects AWS via VITE_WISHMAS_ADAPTER and reads VITE_WISHMAS_PUBLIC_CONFIG, an allowlisted JSON string of public Cognito and AppSync client settings plus the schema version. These settings are visible to browsers. Never put secrets in Vite variables. Local AWS mode uses ignored amplify_outputs.json instead.
+
+The deployed Lambda reads AppSync's top-level fieldName and aliases DynamoDB's reserved ttl attribute. Two isolated browser sessions verified cross-account persistence, signed image retrieval, denial of self-gifting and unauthorized acceptance, consent and revocation on order, recipient-only receipt confirmation and postcard visibility. The test used fictional delivery sites and administrative confirmation of Cognito sign-ups. The original SAM project remains separate.
+
 ## Trust boundaries
 
 ```mermaid

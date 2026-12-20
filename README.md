@@ -2,7 +2,7 @@
 
 **A Christmas gift exchange where a wish starts with a letter and ends with a thank-you postcard.**
 
-[Try it locally](#run-wishmas) · [Submission](SUBMISSION.md) · [Video script](DEMO-SCRIPT.md) · [Architecture](ARCHITECTURE.md)
+[**Open Wishmas live**](https://wishmas.amplify.app/) · [Try it locally](#run-wishmas) · [Submission](SUBMISSION.md) · [Video script](DEMO-SCRIPT.md) · [Architecture](ARCHITECTURE.md)
 
 ![Wishmas homepage with Santa and the Christmas countdown](docs/screenshots/hero.png)
 
@@ -57,7 +57,9 @@ flowchart TD
   L --> S[S3 gift photos]
 ```
 
-**AWS status.** The Sydney CDK bootstrap is live. The Amplify sandbox is blocked in rollback and has residual resources. The React walkthrough uses IndexedDB. The browser runs locally. No public hosting is enabled.
+**AWS status.** Amplify hosts the [public site](https://wishmas.amplify.app/). The Gen 2 backend is deployed in Sydney. Two separate Chrome sessions verified Cognito sign-up and login, a wish and S3 photo across reloads, approval and restricted delivery access, shipment, receipt and a private thank-you card. Test accounts were confirmed administratively. Email-code delivery remains unverified.
+
+The public build uses AWS data. The local walkthrough uses a separate seeded IndexedDB board. The original video shows that earlier local version and the deployment obstacle resolved since recording. Treat the hosted site as a hackathon sandbox. Use fictional details only.
 
 Amplify Gen 2 defines the backend in [amplify/](amplify/). Cognito manages accounts and guest identities. AppSync routes requests to Lambda. DynamoDB stores the board and private activity. S3 serves photos through expiring links. EventBridge checks for expired reservations. CloudFormation manages the stacks.
 

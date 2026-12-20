@@ -2,6 +2,8 @@
 
 **Write a letter for something you need, or become the person who sends it.**
 
+[Open Wishmas](https://wishmas.amplify.app/)
+
 ## Inspiration
 
 Imagine cycling to an early lecture in December. The hard part of asking for a jacket might be having to explain why you can't buy one. Now imagine someone a few streets away packing away a jacket that still has another winter in it.
@@ -24,7 +26,9 @@ I started with a Python prototype that can run under AWS SAM CLI. The current st
 
 Amplify Gen 2 defines the Sydney backend. Cognito supplies identity, AppSync carries GraphQL requests and Lambda checks who is allowed to act. DynamoDB conditional writes guard competing changes. S3 holds gift photos. EventBridge schedules checks for abandoned reservations.
 
-The CDK bootstrap deployed in Sydney. The sandbox failed on Lambda layer permissions and its rollback stopped at an S3 cleanup permission. I kept the permissions boundary in place. The cloud application is unavailable. The React frontend runs locally. The original SAM project is a separate local fallback.
+Amplify hosts the React site. Its backend runs in a Sydney Gen 2 sandbox. I tested two accounts in separate Chrome sessions against AWS. One posted a jacket with a photo. The other could see the wish after a refresh, but could only open the fictional delivery details after approval. Ordering closed that access. The journey ended with a private postcard. Cognito sign-up and login worked with administrative confirmation for the test accounts. Email delivery was outside this test.
+
+The earlier recording shows the local version and a deployment setback. I resolved it with scoped permissions, corrected the AppSync event mapping and fixed a DynamoDB reserved word. The Python SAM project remains a separate local fallback.
 
 ## The hardest part
 

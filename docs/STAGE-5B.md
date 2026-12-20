@@ -1,6 +1,6 @@
 # Stage 5B · AWS Projects in Sydney
 
-**Sydney sandbox created, live writes blocked.** The old failed stack was removed after checking ownership and empty data stores. All five new stacks reached CREATE_COMPLETE. Three attempts were used. The Lambda fieldName correction was deployed. The guest catalogue loaded locally on port 5174. One synthetic Cognito account remains. DynamoDB rejected the unaliased ttl name. The #ttl fix is local only. Do not claim cloud gifting or deploy again without authorization.
+**Sydney sandbox deployed.** The approved Lambda-only update fixed the reserved ttl attribute. Two synthetic Cognito users completed the live gifting lifecycle with an uploaded image. Keep the original test account and completed test records in mind before any cleanup. The public site depends on the backend. Do not remove it while the site is in use.
 
 WishmasSydneyBoundary v2 adds cleanup bucket tag reads. WishmasSydneyCompute v3 covers two exact generated layer names and versions. The CDK lookup role has an extra inline policy, WishmasSandboxNestedRead, for the four exact nested stack ARNs. After authorized sandbox deletion under section 14, remove that extra policy from the Sydney lookup role only. Preserve CDKToolkit. Check for retained logs, layers, buckets, Cognito pools, rules, application roles and assets. Leave the separately published frontend untouched.
 

@@ -23,7 +23,9 @@ const queries = {
 }
 export async function cloud(): Promise<Adapter> {
   const files = import.meta.glob('/amplify_outputs.json', { import: 'default' })
-  const config = await files['/amplify_outputs.json']?.()
+  // Hosted builds use only public Cognito and AppSync settings. Local sandboxes use the ignored outputs file.
+  const hosted = import.meta.env.VITE_WISHMAS_PUBLIC_CONFIG
+  const config = hosted ? JSON.parse(hosted) : await files['/amplify_outputs.json']?.()
   if (!config) throw Error('Missing Amplify outputs')
   Amplify.configure(config as ResourcesConfig)
   const client = generateClient()
