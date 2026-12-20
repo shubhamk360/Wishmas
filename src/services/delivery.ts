@@ -49,6 +49,12 @@ export function reveal(db: Records, user: string, id: string) {
       user &&
       (user === g.donor || user === g.owner) &&
       o?.status === 'accepted' &&
+      g.owner !== g.donor &&
+      o.stage === 'reserved' &&
+      o.deadline === g.until &&
+      db.wishes.some((w) => w.id === g.wishId && w.state === 'reserved') &&
+      !db.blocks[g.owner]?.includes(g.donor) &&
+      !db.blocks[g.donor]?.includes(g.owner) &&
       o.donor === g.donor &&
       g.wishId === o.wishId &&
       g.owner === db.owners[g.wishId] &&
@@ -111,7 +117,7 @@ export function manage(
   check(w)
   const owner = db.owners[w.id],
     recipient = owner === user
-  check(owner && (recipient || o.donor === user))
+  check(owner && owner !== o.donor && (recipient || o.donor === user))
   const other = recipient ? o.donor : owner
   const now = Date.now()
   if (a.kind === 'card') {
@@ -122,12 +128,20 @@ export function manage(
   }
   if (a.kind === 'decide') {
     check(
-      recipient && w.state === 'open' && o.status === 'pending',
+      recipient &&
+        w.state === 'open' &&
+        !w.raisedPaise &&
+        o.status === 'pending' &&
+        !db.blocks[owner]?.includes(other) &&
+        !db.blocks[other]?.includes(owner),
       'Only the requester can decide a pending offer.',
     )
     if (a.accept) {
       const address = db.addresses[user]?.find((x) => x.label === a.label)
-      check(address && a.consent === true, 'Select a demo address and agree to share it.')
+      check(
+        address && a.site === address.site && a.consent === true && a.adult === true,
+        'Confirm the current fictional address and adult consent.',
+      )
       o.status = 'accepted'
       o.stage = 'reserved'
       w.state = 'reserved'
@@ -167,6 +181,7 @@ export function manage(
       o.status = 'withdrawn'
     } else {
       check(o.status === 'accepted' && w.state === 'reserved')
+      if (o.stage === 'reserved') check(o.deadline && o.deadline > now, 'Reservation expired.')
       if (op === 'cancel') {
         check(o.stage === 'reserved')
         o.status = 'cancelled'

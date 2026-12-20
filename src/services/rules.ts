@@ -4,6 +4,7 @@ import { methods, available } from '../features/home/board'
 import { featured, remaining, type Wish } from '../features/home/board'
 import {
   letterSchema,
+  noContact,
   offerSchema,
   profileSchema,
   type Board,
@@ -32,6 +33,47 @@ export function initial(): Records {
     offers: [],
   }
 }
+// Whitelist public fields independently of any additions to persistence records.
+function publicWish(w: Wish): Wish {
+  const {
+    id,
+    art,
+    category,
+    version,
+    created,
+    alternatives,
+    state,
+    raisedPaise,
+    targetPaise,
+    photo,
+    photos,
+    methods,
+  } = w
+  const safe = (value?: string) => (value && noContact(value) ? value : '')
+  return {
+    id,
+    art,
+    category,
+    version,
+    created,
+    alternatives,
+    state,
+    raisedPaise,
+    targetPaise,
+    photo,
+    photos,
+    methods,
+    name: safe(w.name),
+    city: safe(w.city),
+    title: safe(w.title),
+    story: safe(w.story),
+    size: safe(w.size),
+    brand: safe(w.brand),
+    colour: safe(w.colour),
+    specs: safe(w.specs),
+    url: w.url ? product(w.url)?.url : undefined,
+  }
+}
 export function snapshot(db: Records, user: string): Board {
   const own = (id: string) => !!user && db.owners[id] === user
   const visible = (o: Records['offers'][number]): Offer => {
@@ -54,7 +96,7 @@ export function snapshot(db: Records, user: string): Board {
       ).length,
     },
     profile: db.profiles[user],
-    wishes: db.wishes,
+    wishes: db.wishes.map(publicWish),
     saved: db.saved[user] ?? [],
     mine: db.wishes.filter((w) => own(w.id)).map((w) => w.id),
     gifts: db.gifts
@@ -94,7 +136,7 @@ export function apply(db: Records, user: string, a: Action): string {
   check(me, 'Sign in to continue.')
   if (a.kind === 'profile') {
     db.profiles[user] = profileSchema.parse(a.profile)
-    return user
+    return 'profile'
   }
   if (a.kind === 'publish' && !a.id) {
     const id = crypto.randomUUID()
@@ -155,7 +197,8 @@ export function apply(db: Records, user: string, a: Action): string {
         Number.isSafeInteger(a.amount) &&
         a.amount > 0 &&
         a.amount % 100 === 0 &&
-        a.message.length <= 180,
+        a.message.length <= 180 &&
+        noContact(a.message),
       'Use positive whole rupees and a short message.',
     )
     const previous = db.gifts.find((g) => g.key === a.key && g.donor === user)

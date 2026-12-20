@@ -30,7 +30,15 @@ function setup() {
   const key = db.offers[0]!.id
   const address = { kind: 'address', op: 'save', label: 'Home', site: 'Hostel' } as const
   apply(db, 'Ali', address)
-  const accept = { kind: 'decide', id: key, accept: true, consent: true, label: 'Home' } as const
+  const accept = {
+    kind: 'decide',
+    id: key,
+    accept: true,
+    consent: true,
+    adult: true,
+    site: 'Hostel',
+    label: 'Home',
+  } as const
   const give = {
     kind: 'give',
     id,
@@ -95,4 +103,45 @@ test('only supported product paths and tracking destinations', () => {
     expect(product(link)).toBeUndefined()
   expect(safeTracking('https://www.delhivery.com/track/123')).toBe(true)
   expect(safeTracking('https://www.delhivery.com/track?redirect=abc')).toBe(false)
+})
+test('stale or incomplete consent, conflicting roles and blocked senders fail closed', () => {
+  const { db, accept, key, address } = setup()
+  for (const missing of [{ consent: false }, { adult: false }, { site: 'Office' as const }])
+    expect(() => apply(db, 'Ali', { ...accept, ...missing })).toThrow()
+  expect(() => apply(db, 'Bea', accept)).toThrow()
+  apply(db, 'Ali', { ...address, site: 'Other' })
+  expect(() => apply(db, 'Ali', accept)).toThrow()
+  expect(db.grants).toEqual({})
+  apply(db, 'Ali', { ...accept, site: 'Other' })
+  expect(reveal(db, 'Bea', key)).toContain('+91 00000 00000')
+  expect(() => reveal(db, 'Cal', key)).toThrow()
+  apply(db, 'Ali', { kind: 'delivery', op: 'block', id: key })
+  expect(() => reveal(db, 'Bea', key)).toThrow()
+  expect(Object.keys(db.grants)).toHaveLength(0)
+})
+test('expiry denies access before cleanup and a declined Santa never sees the snapshot', () => {
+  const { db, key, accept } = setup()
+  apply(db, 'Ali', accept)
+  expect(() => reveal(db, 'Cal', db.offers[1]!.id)).toThrow()
+  const o = db.offers[0]!
+  o.deadline = db.grants[key]!.until = Date.now() - 1
+  expect(() => reveal(db, 'Bea', key)).toThrow()
+  expect(() => apply(db, 'Bea', { kind: 'delivery', id: key, op: 'order' })).toThrow()
+  expect(Object.keys(db.grants)).toContain(key)
+  expect(JSON.stringify(snapshot(db, 'Ali').notices)).not.toMatch(/Hostel|00000|Hall/)
+})
+test('ordinary letters reject visible contact details and never spread private record fields', () => {
+  const { db } = setup()
+  const w = db.wishes[0]!
+  const base = { ...w, url: w.url!, photo: '' }
+  for (const story of ['Write to me@example.invalid', 'Call +91 00000 00000', '12 Candy Cane Lane'])
+    expect(() => apply(db, 'Ali', { kind: 'publish', letter: { ...base, story } })).toThrow()
+  Object.assign(w, {
+    phone: 'hidden-number',
+    address: 'hidden-address',
+    requesterSub: 'private-id',
+    story: 'call 0000000000',
+  })
+  for (const actor of ['', 'Cal'])
+    expect(JSON.stringify(snapshot(db, actor).wishes)).not.toMatch(/hidden-|private-id|0000000000/)
 })

@@ -14,9 +14,20 @@ export function Provider({ children, adapter }: { children: ReactNode; adapter: 
     let seq = 0
     async function read() {
       const current = ++seq
-      const data = await adapter.read()
-      if (current === seq) set(data)
-      return data
+      try {
+        const data = await adapter.read()
+        if (current === seq) {
+          set(data)
+          fail(false)
+        }
+        return data
+      } catch (error) {
+        if (current === seq) {
+          set(undefined)
+          fail(true)
+        }
+        throw error
+      }
     }
     return {
       ...adapter,
@@ -33,15 +44,27 @@ export function Provider({ children, adapter }: { children: ReactNode; adapter: 
         await read()
       },
       async logout() {
-        await adapter.logout()
-        await read()
+        ++seq
+        set(undefined)
+        try {
+          await adapter.logout()
+          await read()
+        } catch (error) {
+          fail(true)
+          throw error
+        }
       },
     } satisfies Adapter
   })
   useEffect(() => {
-    const refresh = () => void api.read().catch(() => fail(true))
+    const refresh = () => void api.read().catch(() => undefined)
     refresh()
-    const timer = window.setInterval(refresh, 30000)
+    const timer = window.setInterval(
+      () => {
+        if (!document.hidden) refresh()
+      },
+      api.verify ? 90000 : 30000,
+    )
     const stop = api.subscribe(refresh)
     window.addEventListener('focus', refresh)
     return () => {

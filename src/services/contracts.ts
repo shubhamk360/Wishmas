@@ -2,7 +2,15 @@ import { product, safeTracking } from './products'
 import { z } from 'zod'
 import { categories, type Wish } from '../features/home/board'
 
-const text = (max: number) => z.string().trim().min(1, 'Please fill this in.').max(max)
+// Defense in depth for obvious contact details. This cannot replace moderation.
+export const noContact = (s: string) =>
+  !/(?:@|https?:\/\/|(?:\p{Nd}[\s.()+-]*){9}|\b(?:flat|plot|house|apartment|room)\s*(?:no\.?\s*)?#?\d+|\b\d+\s+(?:[\p{L}]+\s+){1,4}(?:road|street|lane|avenue|marg|nagar)\b)/iu.test(
+    s.normalize('NFKC'),
+  )
+const warning = 'Omit links, phone numbers, email and delivery details.'
+const field = (max: number) => z.string().max(max).refine(noContact, warning)
+const text = (max: number) =>
+  z.string().trim().min(1, 'Please fill this in.').max(max).refine(noContact, warning)
 export const profileSchema = z.object({
   name: text(30).regex(/^[\p{L}\p{M}'’-]+$/u, 'Use just a first name.'),
   city: text(40).regex(/^[\p{L}\p{M} .’-]+$/u, 'Enter a city only.'),
@@ -33,10 +41,10 @@ export const letterSchema = profileSchema.extend({
     .min(1)
     .max(3)
     .optional(),
-  brand: z.string().max(60).optional(),
-  size: z.string().max(40).optional(),
-  colour: z.string().max(40).optional(),
-  specs: z.string().max(400).optional(),
+  brand: field(60).optional(),
+  size: field(40).optional(),
+  colour: field(40).optional(),
+  specs: field(400).optional(),
   alternatives: z.boolean().optional(),
   photos: z.array(photoSchema).max(3).optional(),
   url: z
@@ -53,9 +61,9 @@ export const offerSchema = z.object({
   method: z.enum(['used', 'direct']).optional(),
   anonymous: z.boolean().optional(),
   condition: z.enum(['Unused', 'Like new', 'Gently used', 'Used but functional', 'Other', 'Well used']),
-  itemName: z.string().max(80).optional(),
-  details: z.string().max(400).optional(),
-  message: z.string().max(180).optional(),
+  itemName: field(80).optional(),
+  details: field(400).optional(),
+  message: field(180).optional(),
   photos: z.array(photoSchema).max(3).optional(),
   note: text(180),
   photo: photoSchema,
@@ -96,14 +104,14 @@ export const addressText = (site: Place) =>
   locations[site] +
   ', Winter Village, near Santa Square, Frost City, Story State, 000000, India · +91 00000 00000'
 export const tracking = z.object({
-  partner: z.string().max(40),
+  partner: field(40),
   reference: z.string().max(50),
   link: z
     .string()
     .max(300)
     .refine((v) => !v || safeTracking(v), 'Use an approved HTTPS tracking link or leave blank.'),
   date: z.union([z.iso.date(), z.literal('')]),
-  note: z.string().max(120),
+  note: field(120),
 })
 export const card = z.object({ theme: z.enum(['Holly', 'Snow', 'Candy']), message: text(400) })
 export type Notice = { id: string; wishId: string; text: string; read: boolean }
@@ -136,7 +144,15 @@ export type Action =
       version: number
     }
   | { kind: 'offer'; id: string; item: Item }
-  | { kind: 'decide'; id: string; accept: boolean; consent?: boolean; label?: Place }
+  | {
+      kind: 'decide'
+      id: string
+      accept: boolean
+      consent?: boolean
+      adult?: boolean
+      site?: Place
+      label?: Place
+    }
   | { kind: 'address'; op: 'save' | 'remove' | 'default'; label: Place; site?: Place }
   | {
       kind: 'delivery'

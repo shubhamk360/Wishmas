@@ -38,6 +38,8 @@ export function parseAction(input: string): Action {
         id,
         accept: z.boolean(),
         consent: z.boolean().optional(),
+        adult: z.boolean().optional(),
+        site: place.optional(),
         label: place.optional(),
       }),
       z.object({

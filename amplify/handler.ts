@@ -25,9 +25,14 @@ async function processEvent(event: Event) {
   }
   check(fn === 'catalogue' || user)
   const { input = '', id = '', cursor = 0, url = '' } = event.arguments
+  if (fn === 'act' || fn === 'upload') {
+    check(user)
+    await limit(user)
+  }
+  if (fn === 'act') check(input.length <= 12000)
+  if (fn === 'identify') check(url.length <= 1500)
   if (fn === 'identify') return JSON.stringify(product(url) ?? null)
   if (fn === 'upload' && user) {
-    await limit(user)
     return stage(user, input)
   }
   const state = await load(),
@@ -49,7 +54,6 @@ async function processEvent(event: Event) {
     return JSON.stringify({ ...(await signPhotos(board)), revision: state.version })
   }
   check(fn === 'act')
-  await limit(user)
   const a = parseAction(input)
   if (a.kind === 'profile' && !db.profiles[user]) db.profiles[user] = profileSchema.parse(a.profile)
   // Verify business permissions before copying any staged objects.

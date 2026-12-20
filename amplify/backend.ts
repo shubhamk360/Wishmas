@@ -17,6 +17,8 @@ const auth = defineAuth({
 const data = defineData({ schema, authorizationModes: { defaultAuthorizationMode: 'userPool' } })
 const storage = defineStorage({ name: 'wishmasPhotos' })
 const backend = defineBackend({ auth, data, storage, operations })
+// Password-based sign-in only. Keep the plan explicit for the rehearsal.
+backend.auth.resources.cfnResources.cfnUserPool.userPoolTier='LITE'
 const fn = backend.operations.resources.lambda
 const stack = Stack.of(fn)
 const table = new Table(stack, 'ChristmasMail', {
@@ -44,8 +46,21 @@ cfn.lifecycleConfiguration = {
     },
   ],
 }
-bucket.grantReadWrite(fn, 'stage/*')
-bucket.grantReadWrite(fn, 'images/*')
+cfn.publicAccessBlockConfiguration = {
+  blockPublicAcls: true,
+  blockPublicPolicy: true,
+  ignorePublicAcls: true,
+  restrictPublicBuckets: true,
+}
+fn.addToRolePolicy(
+  new PolicyStatement({
+    resources: [bucket.arnForObjects('stage/*'), bucket.arnForObjects('images/*')],
+    actions: ['s3:GetObject', 's3:PutObject'],
+  }),
+)
+fn.addToRolePolicy(
+  new PolicyStatement({ resources: [bucket.arnForObjects('images/*')], actions: ['s3:DeleteObject'] }),
+)
 fn.addToRolePolicy(
   new PolicyStatement({
     resources: [table.tableArn, table.tableArn + '/index/pending'],

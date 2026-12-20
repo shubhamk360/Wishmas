@@ -6,6 +6,7 @@ export const operations = defineFunction({
   runtime: 22,
   timeoutSeconds: 20,
   memoryMB: 512,
+  logging: { retention: '1 week' },
 })
 const resolver = a.handler.function(operations)
 export const schema = a.schema({

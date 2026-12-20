@@ -242,7 +242,9 @@ function Editor({ wish }: { wish?: Wish }) {
                 />
               </label>
               <small>
-                {v.story?.length ?? 0}/240 · Fictional details only. No addresses or contact information.
+                {v.story?.length ?? 0}/240 · Fictional details only. For a child, a parent or guardian
+                must write and receive the gift. Use the adult’s first name. Never include a child’s
+                name, location, photo or contact details.
               </small>
               <p className="script">With love,</p>
               <div className="pair">

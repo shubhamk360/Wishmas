@@ -15,14 +15,16 @@ const Bucket = process.env.PHOTO_BUCKET!
 type Album = { photo?: string; photos?: string[] }
 const refs = (a?: Album) => [a?.photo, ...(a?.photos ?? [])].filter((x): x is string => !!x)
 export function sanitize(input: string) {
-  check(input.length <= 450000 && input.startsWith('data:image/jpeg;base64,'))
+  check(input.length <= 450000 && /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(input))
   const { data, width, height } = decode(Buffer.from(input.slice(23), 'base64'), {
     maxResolutionInMP: 1,
     maxMemoryUsageInMB: 32,
     tolerantDecoding: false,
   })
   check(width > 0 && height > 0 && Math.max(width, height) <= 640)
-  return encode({ data, width, height }, 80).data
+  const clean = encode({ data, width, height }, 80).data
+  check(clean.length <= 337500)
+  return clean
 }
 export async function stage(user: string, input: string) {
   const id = crypto.randomUUID()
@@ -71,8 +73,9 @@ export async function discard(tokens: string[]) {
   )
 }
 export async function signPhotos(board: Board) {
-  const sign = async (token: string) =>
-    getSignedUrl(
+  const sign = async (token: string) => {
+    check(/^image:[a-f0-9-]{36}$/.test(token))
+    return getSignedUrl(
       storage,
       new GetObjectCommand({
         Bucket,
@@ -81,6 +84,7 @@ export async function signPhotos(board: Board) {
       }),
       { expiresIn: 180 },
     )
+  }
   for (const a of [...board.wishes, ...board.sent, ...board.received]) {
     if (a.photo) a.photo = await sign(a.photo)
     if (a.photos) a.photos = await Promise.all(a.photos.map(sign))

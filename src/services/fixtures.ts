@@ -52,7 +52,15 @@ export function demo(db: Records = initial()) {
       apply(db, 'demo-sam', send)
       continue
     }
-    apply(db, owner, { kind: 'decide', id: key, accept: true, label: 'Hostel', consent: true })
+    apply(db, owner, {
+      kind: 'decide',
+      id: key,
+      accept: true,
+      label: 'Hostel',
+      consent: true,
+      adult: true,
+      site: 'Hostel',
+    })
     if (i === 1) continue
     for (const op of ['order', 'ship'] as const) apply(db, donor, { kind: 'delivery', op, id: key })
     if (i === 2) continue

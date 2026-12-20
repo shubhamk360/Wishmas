@@ -106,21 +106,32 @@ export function Decision({ offer: o }: { offer: Offer }) {
           <Addresses />
         ) : (
           <form
+            key={JSON.stringify(addresses)}
             className="fields"
             onSubmit={(e) => {
               e.preventDefault()
+              const form = new FormData(e.currentTarget)
+              const chosen = addresses.find((a) => a.label === form.get('address'))
               void run({
                 kind: 'decide',
                 id: o.id,
                 accept: true,
-                label: new FormData(e.currentTarget).get('address') as Place,
-                consent: true,
+                label: chosen?.label,
+                site: chosen?.site,
+                adult: form.has('agree'),
+                consent: form.has('agree'),
               })
             }}
           >
             <label>
               Share one fictional address
-              <select name="address">
+              <select
+                name="address"
+                onChange={(e) => {
+                  const box = e.currentTarget.form?.elements.namedItem('agree')
+                  if (box instanceof HTMLInputElement) box.checked = false
+                }}
+              >
                 {addresses.map((a) => (
                   <option key={a.label} value={a.label}>
                     {a.label} · {addressText(a.site)}
@@ -134,7 +145,9 @@ export function Decision({ offer: o }: { offer: Offer }) {
             </p>
             <small>Revoking access cannot erase information already viewed or copied.</small>
             <label className="check">
-              <input type="checkbox" required />I agree to share this demo address
+              <input name="agree" type="checkbox" required />I agree to share this fictional address and
+              phone number. I am an adult receiving this gift for myself or as the child’s parent or
+              guardian.
             </label>
             <button className="btn red">Approve and reserve</button>
           </form>
@@ -149,8 +162,15 @@ function Grant({ offer }: { offer: Offer }) {
   useEffect(() => {
     const update = () => tick(Math.max(0, Math.ceil(((offer.deadline ?? 0) - Date.now()) / 1000)))
     update()
+    const hide = () => {
+      if (document.hidden) show('')
+    }
+    document.addEventListener('visibilitychange', hide)
     const timer = setInterval(update, 1000)
-    return () => clearInterval(timer)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', hide)
+    }
   }, [offer.deadline])
   if (!remaining) return <p>Checking reservation…</p>
   return (
@@ -283,7 +303,7 @@ export function Delivery() {
           Ordering and dispatch are self-reported. Fictional simulation only. Do not purchase or ship
           anything.
         </small>
-        {reserved && <Grant offer={o} />}
+        {reserved && <Grant key={o.id} offer={o} />}
         {reserved && outgoing && direct && (
           <>
             {w.url && product(w.url) && (

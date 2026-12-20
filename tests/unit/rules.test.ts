@@ -78,7 +78,7 @@ test('offer decisions require ownership and matching closes competing offers', (
   expect(() => apply(db, 'other', decide)).toThrow()
   expect(() => apply(db, 'owner', decide)).toThrow()
   apply(db, 'owner', { kind: 'address', op: 'save', label: 'Home', site: 'Home' })
-  apply(db, 'owner', { ...decide, consent: true, label: 'Home' })
+  apply(db, 'owner', { ...decide, consent: true, adult: true, site: 'Home', label: 'Home' })
   expect(db.offers.map((o) => o.status)).toEqual(['accepted', 'declined'])
   expect(() => apply(db, 'owner', { ...decide, id: db.offers[1]!.id })).toThrow()
 })
