@@ -15,3 +15,14 @@ samconfig.toml
 .amplify/
 amplify_outputs*.json
 .aws/
+*.pem
+*.key
+*.p12
+*.pfx
+*.db
+*.db-*
+*.log
+credentials
+.npmrc
+/cdk.out/
+/amplifyconfiguration.json
