@@ -16,7 +16,7 @@ Use Node 24 and npm 11. From the repository root run `npm ci` then `npm run dev`
 
 ## AWS readiness
 
-Review the [Stage 5A security report and feature matrix](docs/STAGE-5A.md), [Mumbai cost worksheet](docs/MUMBAI-COSTS.md) and [Stage 5B execution and cleanup plan](docs/STAGE-5B.md). AWS access and deployment remain pending approval.
+Review the [Stage 5A security report and feature matrix](docs/STAGE-5A.md), [Sydney cost worksheet](docs/SYDNEY-COSTS.md) and [Stage 5B execution and cleanup plan](docs/STAGE-5B.md). Use the existing AWS Projects identity in Sydney. Deployment remains pending approval.
 
 ## Verification
 

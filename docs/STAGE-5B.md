@@ -1,75 +1,61 @@
-# Stage 5B runbook · awaiting approval
+# Stage 5B · AWS Projects in Sydney
 
-**Do not execute the cloud steps during Stage 5A.** Nothing here authorizes infrastructure, permission changes, spending, a public URL or deletion. Agree on the isolated account, exact actions, maximum rehearsal duration, expected charges and eventual teardown before beginning. [Regional cost worksheet](MUMBAI-COSTS.md) · [Audit and matrix](STAGE-5A.md).
+**5B.2 covers temporary login and read-only checks only.** No new project, team invitation, IAM change, Organizations setup, account upgrade, advanced features, budget, bootstrap, deployment or deletion is authorized. [Sydney estimate](SYDNEY-COSTS.md) · [Historical readiness audit](STAGE-5A.md).
 
-## 1. Temporary developer access
+## 1. Use the existing project identity
 
-Ask your AWS administrator for an IAM Identity Center account assignment, its access portal start URL, the Identity Center region and the intended development role. The SSO directory region may differ from Mumbai. If no assignment exists, stop and arrange it with the administrator under separate IAM approval. Use MFA. Never use root, share login codes or copy keys into this repository. Developer SSO is separate from the Cognito accounts used in the app.
-
-After approval, open Terminal in the repository root. Leave the same shell open so exported values persist. The first command exposes your per-user CLI for this session. The [SSO wizard](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html) stores a named profile locally. Choose the assigned development account, Mumbai for the default workload region, and JSON as output format.
+1. Open [AWS Settings](https://settings.aws.com) with your usual sign-in. Choose Projects → New Project → Overview → Additional Info. Confirm Sydney (ap-southeast-2) and privately note the project account ID. [Project Regions](https://docs.aws.amazon.com/accounts/latest/reference/project-regions.html) are assigned by AWS. Mumbai does not apply here.
+2. Secure the existing login. For a Builder ID with password, use [your profile](https://profile.aws.amazon.com) → Security → Register device and follow the [MFA instructions](https://docs.aws.amazon.com/signin/latest/userguide/mfa-builder-id.html). For external sign-in secure the provider account with MFA. Keep codes and QR images private.
+3. In Terminal in the repository, use the per-user CLI. The region command affects only this named local profile. If already signed in, skip login and proceed to step 2.
 
 ```sh
 export PATH="$HOME/.local/bin:$PATH"
-aws --version
-aws configure sso --profile wishmas-dev
-export AWS_PROFILE=wishmas-dev AWS_REGION=ap-south-1 AWS_DEFAULT_REGION=ap-south-1
-aws sso login --profile "$AWS_PROFILE"
+export AWS_PROFILE=wishmas-dev AWS_REGION=ap-southeast-2 AWS_DEFAULT_REGION=ap-southeast-2
+aws configure set region ap-southeast-2 --profile wishmas-dev
+aws login --profile wishmas-dev --region ap-southeast-2
 ```
 
-## 2. Check the target privately
+4. Choose Continue to sign in if prompted. Use the same login, select **New Project** from AWS sign-ins and approve only the request you initiated. Return to Terminal. If the request expires, rerun the login command. Do not use signup, configure sso, permanent keys or an IAM console user. [Existing project login](https://docs.aws.amazon.com/accounts/latest/reference/sign-in-new.html) uses [temporary credentials](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html). Keep the local cache private. Do not put credentials in Vite, .env files, Git, screenshots or chat.
+
+## 2. Verify the target privately
 
 ```sh
-aws sts get-caller-identity --profile "$AWS_PROFILE" --query Arn --output text
-aws configure get region --profile "$AWS_PROFILE"
-ACCOUNT=$(aws sts get-caller-identity --profile "$AWS_PROFILE" --query Account --output text)
+aws configure get region --profile wishmas-dev
+aws sts get-caller-identity --profile wishmas-dev --query Account --output text
 ```
 
-Inspect the role and account **locally only**. Stop on a mismatch, expired session, root identity or unexpected region. Do not post command output. Check plan restrictions, credit balance and expiry in Billing. Verify service availability, email limits and default Cognito tier before inviting anyone.
-
-## 3. Spending alerts before deployment
-
-Use the [AWS Budgets console](https://console.aws.amazon.com/billing/home#/budgets) with an authorized billing role. Choose Create budget → Customize → Cost budget → Monthly recurring, fixed $10 USD. Name it Wishmas-development. Prefer account-wide unblended costs in an isolated account. Exclude credits and refunds so credits do not mask consumption. Add three actual-spend alerts at 10%, 50% and 100% with your private billing email. Save once, verify subscriptions and test receipt where available. Do not enable automatic budget actions. Billing data and notifications can lag.
-
-Alternatively, only with budget approval, use these commands **instead of creating the same budget in the console**. Check whether a matching budget already exists. Do not overwrite one. Enter the email locally in macOS zsh.
+Compare locally with Additional Info. Stop on any mismatch or expired session. The CLI setting does not establish the identity. A successful STS response proves authentication only. Check existing apps and stacks in Sydney. Keep names private.
 
 ```sh
-aws budgets describe-budgets --account-id "$ACCOUNT" --region us-east-1 --query 'Budgets[].BudgetName'
-read -r 'BILLING_EMAIL?Local billing email: '
-ALERTS=$(BILLING_EMAIL="$BILLING_EMAIL" node -e 'console.log(JSON.stringify([1,5,10].map(Threshold=>({Notification:{NotificationType:"ACTUAL",ComparisonOperator:"GREATER_THAN",Threshold,ThresholdType:"ABSOLUTE_VALUE"},Subscribers:[{SubscriptionType:"EMAIL",Address:process.env.BILLING_EMAIL}]}))))')
-aws budgets create-budget --account-id "$ACCOUNT" --region us-east-1 \
-  --budget '{"BudgetName":"Wishmas-development","BudgetType":"COST","TimeUnit":"MONTHLY","BudgetLimit":{"Amount":"10","Unit":"USD"},"CostTypes":{"IncludeCredit":false,"IncludeRefund":false,"UseBlended":false,"UseAmortized":false}}' \
-  --notifications-with-subscribers "$ALERTS"
-unset BILLING_EMAIL ALERTS
-aws budgets describe-notifications-for-budget --region us-east-1 --account-id "$ACCOUNT" --budget-name Wishmas-development --query 'Notifications[].Threshold'
-```
-
-Expect 1, 5 and 10. The CLI configuration alerts when spend exceeds each threshold. At $1 check the services, at $5 stop new experiments and review, and at $10 stop the rehearsal and follow the authorized cleanup plan. Do not depend on alerts to enforce a ceiling. The billing API uses the commercial billing endpoint in us-east-1. Keep application resources in Mumbai.
-
-## 4. Permissions review
-
-- Identity Center should issue a temporary developer role. Review [AmplifyBackendDeployFullAccess](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AmplifyBackendDeployFullAccess.html) with the administrator. It is broad. Limit scope with an isolated account, permissions boundaries and reviewed deployment roles. Do not attach policies in this checklist.
-- Separate budget permissions such as budgets:ViewBudget and budgets:ModifyBudget from deployment. The development role needs authorized CloudFormation and Amplify operations, scoped asset access, SSM reads, and permission to assume or pass only approved CDK and service roles. The bootstrap administrator may need IAM, S3, SSM, ECR and CloudFormation provisioning rights. Do not grant those to application users.
-- Verify the stack execution role can create the reviewed resources and tags and remove them later. Review CloudFormation outputs, IAM policies and AppSync authorization. End users use Cognito and the guest identity role. Only the application function should manipulate table data and image objects. Do not grant public S3 or DynamoDB access.
-
-## 5. Check the CDK foundation
-
-```sh
+aws amplify list-apps --query 'length(apps)'
+aws cloudformation list-stacks --query "StackSummaries[?StackStatus!='DELETE_COMPLETE'].[StackName,StackStatus]"
 aws cloudformation describe-stacks --stack-name CDKToolkit --query 'Stacks[0].StackStatus'
 aws ssm get-parameter --name /cdk-bootstrap/hnb659fds/version --query Parameter.Value
 ```
 
-A compatible successful stack and version mean reuse. A denied request is inconclusive. Ask about a custom bootstrap qualifier before concluding it is absent. If missing or outdated, obtain specific bootstrap approval and review the execution policy and trust configuration first. A default bootstrap can confer broad execution permissions. Have the administrator set the reviewed policy ARN in the shell. The following command is conditional and has **not** been run.
+A missing stack and missing parameter suggest no standard bootstrap. Access denied is inconclusive. Check for custom qualifiers. An Amplify Hosting app is separate from a sandbox stack. Do not run a write to probe permissions.
 
-```sh
-npx --package=aws-cdk@2 cdk bootstrap "aws://${ACCOUNT:?verify account}/ap-south-1" \
-  --profile "$AWS_PROFILE" --cloudformation-execution-policies "${APPROVED_CDK_POLICY_ARN:?review policy first}"
-```
+## 3. Check credits
 
-Repeat the two checks. The [CDK bootstrap stack](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping-env.html) can create shared IAM roles, S3 assets, ECR and an SSM parameter. Never delete a shared bootstrap stack during app teardown.
+In AWS Settings → Billing, check remaining credits and expiry before and after the rehearsal. Review usage at $1, pause experiments at $5, stop at $10 and pursue approved cleanup. Billing can lag. Use manual checks if no alerts are available. No change to the plan or billing configuration is needed. [Plan restrictions](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html).
+
+## 4. Project permissions and compatibility
+
+The [project access model](https://docs.aws.amazon.com/accounts/latest/reference/sign-up-for-aws.html) gives members broad project administration. Login is not a read-only credential. Restrict actions to the checks above. Do not attach AdministratorAccess, SignInLocalDevelopmentAccess or AmplifyBackendDeployFullAccess. Do not invite testers as team members. Application users belong in Cognito.
+
+The [Free Tier project list](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html) includes Amplify, AppSync, Cognito, Lambda, DynamoDB, S3, CloudWatch Logs, EventBridge, STS, IAM, CloudFormation, ECR and Systems Manager. This does not guarantee every API. [Managed restrictions](https://docs.aws.amazon.com/accounts/latest/reference/scps-and-rcps-for-projects.html) still apply. IAM Identity Center and IAM console users are not the project login path.
+
+Review CloudFormation execution, deployment and asset publishing roles, scoped pass-role and assume-role access, SSM version reads, S3 and ECR asset permissions. Keep explicit application grants in amplify/backend.ts. Project defaults can be broad. Before inviting testers verify Cognito guest and signed-in roles cannot directly read the table or bucket, only the guest catalogue is public, and private grants are enforced. If restricted or overbroad, stop and use the local fallback. Never weaken authorization to make deployment work.
+
+## 5. Stage 5B.3 decision · further approval required
+
+If the standard bootstrap exists, verify its version and trust before proposing reuse. If absent or outdated, first review the CDK bootstrap template, execution policy, IAM roles, artifact bucket, ECR repository, SSM parameter and cleanup implications. Obtain explicit approval before any bootstrap. Do not assume the default execution policy is appropriate or use automatic bootstrap. A browser login alone cannot establish write permissions.
+
+If a service or role is blocked, keep the React mock on port 5173 and demonstrate the separate [SAM fallback](../DEMO.md) on port 3000 with temporary SQLite. Ask AWS Support about the specific denied action before considering any account change. No deployment is required to run either locally.
 
 ## 6. Create exactly one sandbox
 
-Before running, confirm the clean local revision, time limit and cleanup permission. Check CloudFormation for an existing matching sandbox first. Use the local locked CLI. [Amplify sandbox guide](https://docs.amplify.aws/react/deploy-and-host/sandbox-environments/setup/).
+Only after separate sandbox authorization and a compatible bootstrap, confirm the clean local revision, time limit and cleanup permission. Check CloudFormation for an existing matching sandbox first. Use the local locked CLI. [Amplify sandbox guide](https://docs.amplify.aws/react/deploy-and-host/sandbox-environments/setup/).
 
 ```sh
 git status -sb
@@ -118,4 +104,4 @@ aws logs describe-log-groups --log-group-name-prefix /aws/lambda/ --query "logGr
 aws events list-rules --query "Rules[?contains(Name,'wishmas')].Name"
 ```
 
-Review the deletion prompt. Compare the actual inventory captured before teardown with CloudFormation, including nested stacks and names without the project prefix. Check retained table data and backups, object versions and delete markers, log groups, alarms, Cognito pools, IAM roles, CDK assets and bootstrap resources. Handle any deletion failure or retained object separately with authorization. Keep alerts through billing reconciliation. Check Billing by service the following day and after billing data settles. No Amplify Hosting app is needed for Stage 5B. Public deployment remains separately gated.
+Review the deletion prompt. Compare the actual inventory captured before teardown with CloudFormation, including nested stacks and names without the project prefix. Check retained table data and backups, object versions and delete markers, log groups, alarms, Cognito pools, IAM roles, CDK assets and bootstrap resources. Handle any deletion failure or retained object separately with authorization. After all authorized checks, run `aws logout --profile wishmas-dev` to sign out locally. Signing out does not remove resources. Check Billing by service the following day and after billing data settles. No Amplify Hosting app is needed for Stage 5B. Public deployment remains separately gated.

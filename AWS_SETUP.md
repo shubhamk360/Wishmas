@@ -8,11 +8,11 @@ Use Node 24 and npm 11 on the development Mac. The Lambda target is Node 22. Use
 
 The [official AWS CLI v2 installer](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) was installed for the current user. Run `~/.local/bin/aws --version`. To use the shorter commands below in one Terminal session, run `export PATH="$HOME/.local/bin:$PATH"`. SAM CLI is a different tool for the preserved Python fallback.
 
-## Stage 5B requires fresh approval
+## Stage 5B uses the existing AWS project
 
-Read the [readiness report and feature matrix](docs/STAGE-5A.md) and [Mumbai cost worksheet](docs/MUMBAI-COSTS.md). No AWS profile was found during Stage 5A. Keep the root account out of development and use temporary developer access.
+Read the [readiness report and feature matrix](docs/STAGE-5A.md) and [Sydney cost worksheet](docs/SYDNEY-COSTS.md). The earlier Mumbai assumptions are historical. Use browser login for the existing project and the Sydney wishmas-dev profile. Skip IAM user creation and SSO setup. Only temporary authentication and read-only inspection are approved.
 
-The [Stage 5B runbook](docs/STAGE-5B.md) covers private identity checks, $1, $5 and $10 alerts, permission review, conditional bootstrap, one short-lived sandbox, verification and cleanup. Budget alerts can arrive late. Exiting a sandbox process leaves resources running. Confirm teardown approval before provisioning.
+The [Stage 5B runbook](docs/STAGE-5B.md) covers private identity checks, $1, $5 and $10 spending checkpoints, permission review, conditional bootstrap, one short-lived sandbox, verification and cleanup. Budget alerts can arrive late. Exiting a sandbox process leaves resources running. Confirm teardown approval before provisioning.
 
 ## Stage 6 requires separate approval
 
