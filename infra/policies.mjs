@@ -119,6 +119,10 @@ export function policies(id) {
         'CreatePolicy GetPolicy GetPolicyVersion ListPolicyVersions ListEntitiesForPolicy CreatePolicyVersion DeletePolicyVersion DeletePolicy TagPolicy UntagPolicy',
         catalogue,
       ),
+      // Nested stacks inherit the parent's service role. Only CloudFormation may receive it.
+      allow('iam', 'PassRole', iam + 'role/cdk-hnb659fds-cfn-exec-role-' + id + '-' + region, {
+        StringEquals: { 'iam:PassedToService': 'cloudformation.amazonaws.com' },
+      }),
       pass('appsync', 'resolver'),
       pass('lambda', 'operations', 'publish', 'cleanup'),
       pass('cognito-identity', 'identity'),

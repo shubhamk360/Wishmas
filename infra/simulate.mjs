@@ -76,6 +76,11 @@ check(
   [],
   ['iam:CreateRole', 'iam:PassRole', 'iam:DeleteRole'],
 )
+const nested = iam + 'role/cdk-hnb659fds-cfn-exec-role-' + id + '-' + region
+const cfn = { 'iam:PassedToService': 'cloudformation.amazonaws.com' }
+check('nested stack', execution, nested, cfn, ['iam:PassRole'], ['iam:PutRolePolicy'])
+check('no service substitution', execution, nested, lambda, [], ['iam:PassRole'])
+check('no role substitution', execution, iam + 'role/unrelated', cfn, [], ['iam:PassRole'])
 check('lambda', execution, role + 'operations/example', lambda, ['iam:PassRole'], [])
 check('wrong service', execution, role + 'resolver/example', lambda, [], ['iam:PassRole'])
 check(
