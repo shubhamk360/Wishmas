@@ -16,13 +16,13 @@ Use Node 24 and npm 11. From the repository root run `npm ci` then `npm run dev`
 
 ## AWS readiness
 
-Review the [Stage 5A security report and feature matrix](docs/STAGE-5A.md), [Sydney cost worksheet](docs/SYDNEY-COSTS.md) and [Stage 5B execution and cleanup plan](docs/STAGE-5B.md). Use the existing AWS Projects identity in Sydney. Deployment remains pending approval.
+Review the [Stage 5A security report and feature matrix](docs/STAGE-5A.md), [Sydney cost worksheet](docs/SYDNEY-COSTS.md) and [Stage 5B execution and cleanup plan](docs/STAGE-5B.md). Use the existing AWS Projects identity in Sydney. The [Sydney CDK bootstrap](docs/BOOTSTRAP.md) is live. Application deployment remains pending approval.
 
 ## Verification
 
 Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run check:lambda`, `npm run test:e2e` and `npm run build`. Playwright requires Chrome. It captures desktop and narrow screenshots in test-results. Root dist is separate from app/dist.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the state machine and data boundaries and [AWS_SETUP.md](AWS_SETUP.md) for Stage 5A local checks and approval gates. No cloud deployment or live AWS integration is claimed. The API and delivery controls are intended for a small, fictional hackathon demonstration. Do not enable real residential data, payments or private address exchange with minors.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the state machine and data boundaries and [AWS_SETUP.md](AWS_SETUP.md) for Stage 5A local checks and approval gates. The application still runs locally. Only the CDK foundation has been provisioned. The API and delivery controls are intended for a small, fictional hackathon demonstration. Do not enable real residential data, payments or private address exchange with minors.
 
 ## Credits
 

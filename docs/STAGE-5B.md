@@ -1,6 +1,6 @@
 # Stage 5B · AWS Projects in Sydney
 
-**5B.4 bootstrap preparation complete. Deployment awaits approval.** No new project, team invitation, IAM change, Organizations setup, account upgrade, advanced features, budget, bootstrap, deployment or deletion is authorized. [Sydney estimate](SYDNEY-COSTS.md) · [Historical readiness audit](STAGE-5A.md).
+**5B.4 bootstrap deployed and verified. Sandbox awaits approval.** No new project, team invitation, IAM change, Organizations setup, account upgrade, advanced features, budget, bootstrap, deployment or deletion is authorized. [Sydney estimate](SYDNEY-COSTS.md) · [Historical readiness audit](STAGE-5A.md).
 
 ## 1. Use the existing project identity
 
@@ -151,9 +151,9 @@ sts:GetCallerIdentity
 
 </details>
 
-### Stage 5B.4 · prepared locally, no provisioning
+### Stage 5B.4 · Sydney CDKToolkit v34 live, 11 resources verified
 
-Read the [bootstrap review, exact commands and cleanup plan](BOOTSTRAP.md) before any change. Use the customized template only. The default administrator execution policy is forbidden. The reviewed template uses SSE-S3, five CDK roles, a restricted lookup role, four execution policies and one required sandbox role boundary. No stack or IAM creation is approved by this document.
+Read the [bootstrap review, exact commands and cleanup plan](BOOTSTRAP.md) before any change. Reuse the existing stack. Do not rerun creation. The default administrator execution policy is forbidden. The reviewed template uses SSE-S3, five CDK roles, a restricted lookup role, four execution policies and one required sandbox role boundary. No stack or IAM creation is approved by this document.
 
 If a service or role is blocked, keep the React mock on port 5173 and demonstrate the separate [SAM fallback](../DEMO.md) on port 3000 with temporary SQLite. Ask AWS Support about the specific denied action before considering any account change. No deployment is required to run either locally.
 

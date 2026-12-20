@@ -1,6 +1,6 @@
 # Wishmas project context for Codex
 
-## Stage 5B.4 local bootstrap review
+## Stage 5B.4 Sydney bootstrap complete
 
 The active product is the strict TypeScript React/Vite app under src/. Direct physical gifts and pre-loved items come first. Simulated group pledges are secondary. Never process payments, place orders or collect actual addresses. The only permissible delivery sites are the built-in fictional choices. Preserve the original art, typography, responsive navigation and reduced-motion support.
 
@@ -8,7 +8,7 @@ Read README.md, ARCHITECTURE.md, DEMO.md and AWS_SETUP.md. Keep domain rules sha
 
 Run npm run typecheck, npm run lint, npm test, npm run check:lambda, npm run test:e2e and npm run build. Test multiple accounts with independent tabs on the same origin for mock mode. Never reset user data while testing. Preserve meaningful Git history and tool credits.
 
-Follow docs/STAGE-5B.md for AWS Projects in Sydney. Only local preparation, browser authentication and read-only inspection are approved. See docs/BOOTSTRAP.md. No IAM or billing changes, advanced features, upgrade, bootstrap or sandbox creation. Stage 6 requires separate hosting and deployment approval. Never use root credentials or commit environment files, tokens or outputs. Do not represent local AWS tests as deployed verification.
+Follow docs/STAGE-5B.md for AWS Projects in Sydney. The scoped CDKToolkit v34 stack and five policies are live. Reuse the stack. Further cloud changes need separate approval. See docs/BOOTSTRAP.md. No IAM or billing changes, advanced features, upgrade, bootstrap or sandbox creation. Stage 6 requires separate hosting and deployment approval. Never use root credentials or commit environment files, tokens or outputs. Do not represent local AWS tests as deployed verification.
 
 ## Historical Python and AWS SAM fallback only
 
