@@ -1,6 +1,11 @@
 import { initial, apply, type Records } from './rules'
 export function demo(db: Records = initial()) {
-  if (db.profiles['demo-rahul']) return db
+  if (db.profiles['demo-rahul']) {
+    for (const w of db.wishes) {
+      if (w.id.startsWith('seed') && w.specs?.startsWith('Fictional sample')) w.specs = ''
+    }
+    return db
+  }
   const owner = 'demo-rahul',
     donor = 'demo-priya'
   db.profiles[owner] = { name: 'Rahul', city: 'Varanasi' }
@@ -13,7 +18,7 @@ export function demo(db: Records = initial()) {
     if (w && !db.gifts.some((g) => g.wishId === w.id) && w.state === 'open') {
       w.raisedPaise = 0
       w.methods = ['direct', 'group']
-      w.specs = 'Fictional sample · No retailer checkout.'
+      w.specs = ''
     }
   }
   for (const [i, title] of [
@@ -37,7 +42,7 @@ export function demo(db: Records = initial()) {
       raisedPaise: i === 4 ? 45000 : 0,
       methods: i === 4 ? ['group'] : ['direct'],
       state: i === 4 ? 'fulfilled' : 'open',
-      specs: 'Fictional sample',
+      specs: '',
     })
     db.owners[id] = owner
     if (i === 4) continue

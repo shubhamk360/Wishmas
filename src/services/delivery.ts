@@ -15,7 +15,14 @@ export interface PrivateData {
   muted: Record<string, boolean>
   grants: Record<
     string,
-    { owner: string; donor: string; wishId: string; site: Place; approved: number; until: number }
+    {
+      owner: string
+      donor: string
+      wishId: string
+      site: Place
+      approved: number
+      until: number
+    }
   >
   blocks: Record<string, string[]>
   reports: { by: string; offer: string }[]
@@ -140,7 +147,7 @@ export function manage(
       const address = db.addresses[user]?.find((x) => x.label === a.label)
       check(
         address && a.site === address.site && a.consent === true && a.adult === true,
-        'Confirm the current fictional address and adult consent.',
+        'Confirm the selected location and consent as an adult.',
       )
       o.status = 'accepted'
       o.stage = 'reserved'

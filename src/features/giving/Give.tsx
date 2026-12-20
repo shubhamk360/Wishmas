@@ -86,7 +86,11 @@ export function Give({ wish }: { wish: Wish }) {
                 : 'Your offer is awaiting a decision from ' + wish.name + '.'}
             </p>
             {group && <Funding wish={wish} />}
-            <small>Demo only. No payment or delivery took place.</small>
+            <small>
+              {group
+                ? 'Your pledge is virtual. No money was transferred.'
+                : 'Only the recipient can approve your offer.'}
+            </small>
             <button className="btn green" onClick={close}>
               Continue browsing
             </button>
@@ -235,8 +239,8 @@ export function Give({ wish }: { wish: Wish }) {
                   <>
                     {direct ? (
                       <p>
-                        Once approved, you would buy this gift independently. Demo only. Do not place a
-                        real order.
+                        The recipient chooses one Santa. Please wait for their reply in My
+                        Christmas.
                       </p>
                     ) : (
                       <>
@@ -285,8 +289,10 @@ export function Give({ wish }: { wish: Wish }) {
                   </>
                 )}
                 <small>
-                  Simulation only. No money or deliveries. Keep personal contact details out of your
-                  note.
+                  {group
+                    ? 'Virtual pledge only. No money will be collected.'
+                    : 'Do not buy or ship anything.'}{' '}
+                  Keep contact details private.
                 </small>
                 {error && <span role="alert">{error}</span>}
                 <button className="btn red" disabled={busy || uploading || (group && !valid)}>

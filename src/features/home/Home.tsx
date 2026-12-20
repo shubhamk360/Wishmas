@@ -16,15 +16,13 @@ export function Home() {
       <Categories filter={filter} choose={choose} />
       <Letters filter={filter} choose={choose} />
       <Surprise read={read} />
-      <section className="impact" aria-label="Demo community totals">
-        <p>
-          Our Christmas so far <small>Simulated · excludes sample letters</small>
-        </p>
+      <section className="impact" aria-label="Community activity">
+        <p>Our Christmas so far</p>
         <div>
           <b>{stats.fulfilled}</b>Wishes fulfilled
         </div>
         <div>
-          <b>{stats.delivered}</b>Gifts delivered
+          <b>{stats.delivered}</b>Marked received
         </div>
         <div>
           <b>{stats.used}</b>Pre-loved gifts

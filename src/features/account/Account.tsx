@@ -15,7 +15,7 @@ export function Account({ mode }: { mode: 'register' | 'login' | 'profile' }) {
     edit = mode === 'profile'
   const { api, profile } = useBoard(),
     navigate = useNavigate()
-  const { state } = useLocation()
+  const { state, search } = useLocation()
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false)
   const [step, go] = useState<'verify' | 'forgot' | 'reset' | ''>('')
@@ -116,28 +116,36 @@ export function Account({ mode }: { mode: 'register' | 'login' | 'profile' }) {
           }}
         >
           <Mail className="w-16 mx-auto" />
-          {!register && !edit && api.demo && (
-            <div className="row-actions">
-              {(['rahul', 'priya'] as const).map((role) => (
-                <button
-                  key={role}
-                  type="button"
-                  className="text-link"
-                  onClick={async () => {
-                    await api.demo?.(role)
-                    location.assign('/dashboard')
-                  }}
-                >
-                  Demo · {role}
-                </button>
-              ))}
-            </div>
-          )}
+          {import.meta.env.DEV &&
+            new URLSearchParams(search).get('tools') === '1' &&
+            !register &&
+            !edit &&
+            api.demo && (
+              <div className="row-actions">
+                {(['rahul', 'priya'] as const).map((role) => (
+                  <button
+                    key={role}
+                    type="button"
+                    className="text-link"
+                    onClick={async () => {
+                      await api.demo?.(role)
+                      location.assign('/dashboard')
+                    }}
+                  >
+                    Sign in as {role === 'rahul' ? 'Rahul' : 'Priya'}
+                  </button>
+                ))}
+              </div>
+            )}
           <h2>{edit ? 'Your public details' : register ? 'Create account' : 'Sign in'}</h2>
           <small>
-            {api.verify
-              ? 'AWS development · Use fictional profile details. Passwords need upper and lower case, numbers and a symbol.'
-              : 'Local demo only. Use fictional details and a unique demo password.'}
+            {edit
+              ? 'Your first name and city appear on your letters.'
+              : !register
+                ? 'Sign in to find your letters and saved wishes.'
+                : api.verify
+                  ? 'Use a nickname for your public profile. Passwords need upper and lower case, numbers and a symbol.'
+                  : 'Use an email like maya@example.com and a unique password. Your account stays in this browser.'}
           </small>
           {(register || edit) && (
             <div className="pair">
@@ -154,7 +162,7 @@ export function Account({ mode }: { mode: 'register' | 'login' | 'profile' }) {
           {!edit && (
             <>
               <label>
-                {api.verify ? 'Email' : 'Demo email'}
+                Email
                 <input
                   type="email"
                   name="email"

@@ -6,11 +6,21 @@ async function enter(p: Page, name: string, register = true) {
     await p.getByLabel('First name').fill(name)
     await p.getByLabel('City').fill('Pune')
   }
-  await p.getByLabel('Demo email').fill(name + '@example.org')
+  await p.getByLabel('Email').fill(name + '@example.org')
   await p.getByLabel('Password').fill(password)
   await p.locator('form .btn').click()
   await expect(p.locator('.signin')).toHaveAccessibleName('My Christmas')
 }
+test('public pages keep rehearsal tools out of sight', async ({ page }) => {
+  for (const path of ['/', '/login', '/register', '/how-it-works', '/explore']) {
+    await page.goto(path)
+    await expect(page.locator('footer')).toBeVisible()
+    await expect(page.locator('body')).not.toContainText(
+      /\b(demo|simulat\w*|prototype|mock|development)\b|Sign in as (Rahul|Priya)|Clear browser data/i,
+    )
+  }
+})
+
 async function shot(p: Page, name: string) {
   await p.evaluate(() => document.fonts.ready)
   expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(p.viewportSize()!.width)
@@ -77,6 +87,7 @@ test('three independent users, intent, save, partial, finish, matching and login
   await b.getByLabel('Give anonymously').check()
   await b.getByLabel('Christmas message').fill('Stay warm')
   await shot(b, 'pledge')
+  await expect(b.getByText(/No money will be collected/)).toBeVisible()
   await b.getByText('Confirm pledge').click()
   await expect(b.getByRole('dialog')).toContainText('Thank you, Santa!')
   await expect(a.locator('.detail')).toContainText('₹400 left')
@@ -198,7 +209,7 @@ test('edit, pagination, decline, resend, profile and saved state', async ({ page
 
 async function approve(p: Page) {
   await p.getByText('Accept', { exact: true }).click()
-  await p.getByText('Add demo address').click()
+  await p.getByText('Add address').click()
   await p.getByLabel('I agree').check()
   await p.getByText('Approve and reserve').click()
 }
@@ -242,9 +253,12 @@ test('direct gift, consent, shipment, receipt and private card', async ({ page: 
 test('competing approvals from separate tabs leave one reservation', async ({ page, context }) => {
   const other = await context.newPage()
   for (const [i, p] of [page, other].entries()) {
-    await p.goto('/login')
-    await p.getByText('Demo · rahul').click()
-    const hats = p.locator('.entry').filter({ hasText: 'Winter hat' }).filter({ hasText: 'pending' })
+    await p.goto('/login?tools=1')
+    await p.getByText('Sign in as Rahul').click()
+    const hats = p
+      .locator('.entry')
+      .filter({ hasText: 'Winter hat' })
+      .filter({ hasText: 'pending' })
     await expect(hats).toHaveCount(2)
     await hats.nth(i).getByText('Accept', { exact: true }).click()
     await p.getByLabel('I agree').check()

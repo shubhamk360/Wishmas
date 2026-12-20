@@ -76,7 +76,7 @@ export function Provider({ children, adapter }: { children: ReactNode; adapter: 
   if (failed)
     return (
       <main className="page">
-        Could not load Christmas mail. Check the selected adapter and connection.{' '}
+        Could not load Christmas mail. Please check your connection.{' '}
         <button onClick={() => location.reload()}>Retry</button>
       </main>
     )

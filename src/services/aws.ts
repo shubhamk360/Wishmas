@@ -38,7 +38,7 @@ export async function cloud(): Promise<Adapter> {
       authMode: guest ? 'iam' : 'userPool',
     })
     if (!('data' in result) || result.errors?.length || typeof result.data?.[field] !== 'string')
-      throw Error('AWS request failed.')
+      throw Error('We couldn’t complete that request. Please try again.')
     return result.data[field] as string
   }
   async function execute(action: Action) {

@@ -236,7 +236,7 @@ export function apply(db: Records, user: string, a: Action): string {
         owner,
         ...db.gifts.filter((g) => g.wishId === w.id).map((g) => g.donor),
       ]))
-        notify(db, recipient, w.id, 'Group gift fully pledged · Simulated fulfilment')
+        notify(db, recipient, w.id, 'Group gift fully pledged · No money transferred')
   } else {
     const item = offerSchema.parse(a.item)
     const method = item.method ?? 'used'

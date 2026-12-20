@@ -1,6 +1,6 @@
 # A Christmas letter in under three minutes
 
-Use the local React app on port 5173. Open independent tabs in the same browser profile. In the first select Sign in → Demo · rahul. In the second select Sign in → Demo · priya. Avoid duplicating an authenticated tab. Use a clean throwaway browser profile to repeat without changing existing demo data.
+Use the local React app on port 5173. Open independent tabs in the same browser profile. Open /login?tools=1 in each tab. Select Sign in as Rahul in the first and Sign in as Priya in the second. Avoid duplicating an authenticated tab. Use a clean throwaway browser profile to repeat without changing existing demo data.
 
 | Time | Show |
 | --- | --- |

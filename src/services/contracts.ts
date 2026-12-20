@@ -16,7 +16,7 @@ export const profileSchema = z.object({
   city: text(40).regex(/^[\p{L}\p{M} .’-]+$/u, 'Enter a city only.'),
 })
 export const credentials = z.object({
-  email: z.email('Enter a valid demo email.').max(150).toLowerCase(),
+  email: z.email('Enter a valid email address.').max(150).toLowerCase(),
   password: z.string().min(10, 'Use at least 10 characters.').max(128),
 })
 export const photoSchema = z
@@ -100,7 +100,7 @@ export const locations: Record<Place, string> = {
   Other: '9 Star Lodge, Bell Avenue',
 }
 export const addressText = (site: Place) =>
-  'DEMO ONLY · Robin Example · ' +
+  'Not for shipping · Robin Example · ' +
   locations[site] +
   ', Winter Village, near Santa Square, Frost City, Story State, 000000, India · +91 00000 00000'
 export const tracking = z.object({
@@ -113,8 +113,16 @@ export const tracking = z.object({
   date: z.union([z.iso.date(), z.literal('')]),
   note: field(120),
 })
-export const card = z.object({ theme: z.enum(['Holly', 'Snow', 'Candy']), message: text(400) })
-export type Notice = { id: string; wishId: string; text: string; read: boolean }
+export const card = z.object({
+  theme: z.enum(['Holly', 'Snow', 'Candy']),
+  message: text(400),
+})
+export type Notice = {
+  id: string
+  wishId: string
+  text: string
+  read: boolean
+}
 export interface Board {
   addresses: Address[]
   notices: Notice[]
@@ -153,7 +161,12 @@ export type Action =
       site?: Place
       label?: Place
     }
-  | { kind: 'address'; op: 'save' | 'remove' | 'default'; label: Place; site?: Place }
+  | {
+      kind: 'address'
+      op: 'save' | 'remove' | 'default'
+      label: Place
+      site?: Place
+    }
   | {
       kind: 'delivery'
       id: string

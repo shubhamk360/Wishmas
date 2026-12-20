@@ -27,5 +27,5 @@ async function start() {
 }
 void start().catch(() => {
   document.getElementById('root')!.textContent =
-    'Wishmas configuration unavailable. Check the adapter and Amplify outputs.'
+    'Wishmas couldn’t open your letters. Please try again later.'
 })

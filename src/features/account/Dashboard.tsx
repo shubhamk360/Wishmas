@@ -1,5 +1,5 @@
 import { Addresses, Decision, useAction } from './Delivery'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useLocation } from 'react-router'
 import { useBoard } from '../../services/Board'
 import { money } from '../home/board'
 import { Photo } from '../home/Letters'
@@ -7,6 +7,7 @@ import { Mail } from '../../components/Winter'
 export function Dashboard() {
   const { profile, wishes, api, mine, saved, gifts, sent, received, messages } = useBoard()
   const navigate = useNavigate()
+  const { search } = useLocation()
   const run = useAction()
   const lookup = (id: string) => wishes.find((w) => w.id === id)
   const title = (id: string) => (
@@ -80,7 +81,7 @@ export function Dashboard() {
     ['My gifting', offers(false)],
     ['Saved wishes', collection(saved)],
     [
-      'Group contributions · simulated',
+      'Virtual pledges · No payments',
       gifts.map((g, i) => (
         <div key={i} className="entry">
           <div>
@@ -137,7 +138,7 @@ export function Dashboard() {
           <b>{sent.filter((o) => o.card).length}</b>Postcards received
         </div>
         <div>
-          <b>{money(gifts.reduce((s, g) => s + g.amount, 0))}</b> Simulated
+          <b>{money(gifts.reduce((s, g) => s + g.amount, 0))}</b> Virtual pledges
         </div>
       </section>
       <div className="row-actions justify-center my-6">
@@ -166,15 +167,15 @@ export function Dashboard() {
             ))}
         </section>
       </div>
-      {api.reset && (
+      {import.meta.env.DEV && new URLSearchParams(search).get('tools') === '1' && api.reset && (
         <button
           className="text-link mt-12"
           onClick={() => {
-            if (confirm('Erase this browser’s demo accounts and letters?'))
+            if (confirm('Erase this browser’s accounts and letters?'))
               void api.reset?.().then(() => location.reload())
           }}
         >
-          Reset local demo
+          Clear browser data
         </button>
       )}
     </section>
@@ -201,7 +202,9 @@ export function Inbox() {
           <div key={n.id}>
             <Link to="/dashboard" onClick={() => run({ kind: 'read', id: n.id })}>
               {n.read ? '' : 'New · '}
-              {n.text}
+              {n.text === 'Group gift fully pledged · Simulated fulfilment'
+                ? 'Group gift fully pledged · No money transferred'
+                : n.text}
             </Link>{' '}
             {!n.read && (
               <button className="text-link" onClick={() => run({ kind: 'read', id: n.id })}>

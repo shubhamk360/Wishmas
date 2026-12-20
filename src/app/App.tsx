@@ -21,17 +21,18 @@ function How() {
       <div className="sheet fields max-w-xl mx-auto">
         <Mail className="w-24 mx-auto" />
         <h3>Send a letter</h3>
-        <p>
-          Choose a new gift, a pre-loved item or simulated group gifting. Only use fictional details.
-        </p>
+        <p>Ask for a new gift, welcome a pre-loved treasure or invite Santas to pledge together.</p>
         <h3>Be a Santa</h3>
         <p>
-          Offer a new product or an item you own. The requester approves one Santa and a fictional
-          delivery location. Simulate ordering and shipment, then let the recipient confirm receipt.
+          Offer a new product or an item you own. The recipient chooses one Santa and approves a
+          Winter Village address. Follow the gift’s journey together in My Christmas.
         </p>
         <h3>Pick an ornament</h3>
         <p>Discover physical gifts and nearly completed group letters.</p>
-        <p>Everything stays in this browser profile. Payments and delivery are simulated.</p>
+        <p>
+          Pledges are virtual. No money changes hands. Winter Village addresses cannot receive
+          parcels. Please don’t buy or ship anything.
+        </p>
         <Link className="btn red" to="/explore">
           Find a letter
         </Link>
@@ -144,7 +145,7 @@ export function App() {
         </main>
         <footer className="shell">
           <Brand />
-          <span>Demo letters · No real payments or deliveries</span>
+          <span>From the North Pole, with love</span>
           <Link to="/how-it-works">How it works</Link>
         </footer>
         {wish && <Give key={wish.id} wish={wish} />}

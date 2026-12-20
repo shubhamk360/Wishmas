@@ -25,8 +25,8 @@ export function Addresses() {
     <section className="sheet fields">
       <h2>My addresses</h2>
       <p>
-        Choose a fictional location only. These details cannot be used for deliveries. Saving makes this
-        the default.
+        Choose a Winter Village location to set as your default. These addresses cannot receive
+        parcels.
       </p>
       {addresses.map((a, i) => (
         <div key={a.label}>
@@ -73,7 +73,7 @@ export function Addresses() {
           </select>
         </label>
         <label>
-          Fictional location
+          Winter Village location
           <select name="site" key={label + current?.site} defaultValue={current?.site ?? label}>
             {places.map((p) => (
               <option key={p} value={p}>
@@ -82,7 +82,7 @@ export function Addresses() {
             ))}
           </select>
         </label>
-        <button className="btn green">{current ? 'Update' : 'Add'} demo address</button>
+        <button className="btn green">{current ? 'Update' : 'Add'} address</button>
       </form>
     </section>
   )
@@ -124,7 +124,7 @@ export function Decision({ offer: o }: { offer: Offer }) {
             }}
           >
             <label>
-              Share one fictional address
+              Choose an address to share
               <select
                 name="address"
                 onChange={(e) => {
@@ -145,9 +145,9 @@ export function Decision({ offer: o }: { offer: Offer }) {
             </p>
             <small>Revoking access cannot erase information already viewed or copied.</small>
             <label className="check">
-              <input name="agree" type="checkbox" required />I agree to share this fictional address and
-              phone number. I am an adult receiving this gift for myself or as the child’s parent or
-              guardian.
+              <input name="agree" type="checkbox" required />I agree to share this Winter Village
+              address and phone number. I am an adult receiving this gift for myself or as the
+              child’s parent or guardian.
             </label>
             <button className="btn red">Approve and reserve</button>
           </form>
@@ -176,7 +176,8 @@ function Grant({ offer }: { offer: Offer }) {
   return (
     <>
       <strong>
-        Reserved for {Math.floor(remaining / 3600)}h {Math.floor(remaining / 60) % 60}m {remaining % 60}s
+        Reserved for {Math.floor(remaining / 3600)}h {Math.floor(remaining / 60) % 60}m{' '}
+        {remaining % 60}s
       </strong>
       <button
         className="text-link"
@@ -197,7 +198,7 @@ function Grant({ offer }: { offer: Offer }) {
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(await api.delivery(offer.id))
-                alert('Demo address copied')
+                alert('Address copied')
               } catch {
                 show('')
               }
@@ -234,7 +235,7 @@ function Tracking({ offer: o }: { offer: Offer }) {
       }}
     >
       <details>
-        <summary>Optional tracking · demo only</summary>
+        <summary>Optional tracking · Use made-up details</summary>
         <label>
           Delivery partner
           <input name="partner" defaultValue={o.tracking?.partner} />
@@ -300,8 +301,7 @@ export function Delivery() {
           ))}
         </ol>
         <small>
-          Ordering and dispatch are self-reported. Fictional simulation only. Do not purchase or ship
-          anything.
+          Updates are shared by your gifting partner. Do not place orders or ship parcels.
         </small>
         {reserved && <Grant key={o.id} offer={o} />}
         {reserved && outgoing && direct && (

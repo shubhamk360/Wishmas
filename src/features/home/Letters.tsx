@@ -64,7 +64,8 @@ export function Funding({ wish }: { wish: Wish }) {
       >
         <div style={{ width: (100 * wish.raisedPaise) / wish.targetPaise + '%' }} />
       </div>
-      <strong>{remaining(wish) ? money(remaining(wish)) + ' left' : 'Fully pledged'}</strong>
+      <strong>{remaining(wish) ? money(remaining(wish)) + ' left' : 'Fully pledged'}</strong>{' '}
+      <small>· Virtual pledges</small>
     </div>
   )
 }
@@ -157,7 +158,7 @@ export function Card({ wish: w, preview = false }: { wish: Wish; preview?: boole
           w.size,
           w.colour,
           methods(w)[0] === 'group'
-            ? 'Group demo'
+            ? 'Virtual pledges'
             : methods(w)[0] === 'used'
               ? 'Pre-loved'
               : methods(w).includes('direct')

@@ -242,9 +242,9 @@ function Editor({ wish }: { wish?: Wish }) {
                 />
               </label>
               <small>
-                {v.story?.length ?? 0}/240 · Fictional details only. For a child, a parent or guardian
-                must write and receive the gift. Use the adult’s first name. Never include a child’s
-                name, location, photo or contact details.
+                {v.story?.length ?? 0}/240 · Keep personal details private. For a child, a parent or
+                guardian must write and receive the gift. Use the adult’s first name. Never include
+                a child’s name, location, photo or contact details.
               </small>
               <p className="script">With love,</p>
               <div className="pair">
@@ -261,16 +261,18 @@ function Editor({ wish }: { wish?: Wish }) {
           )}
           {step === 3 && (
             <>
-              {['Brand-new gift', 'Pre-loved item', 'Group gifting (simulation)'].map((label, i) => (
-                <label className="check" key={label}>
-                  <input
-                    type="checkbox"
-                    value={['direct', 'used', 'group'][i]}
-                    {...register('methods')}
-                  />
-                  {label}
-                </label>
-              ))}
+              {['Brand-new gift', 'Pre-loved item', 'Group gifting (virtual pledges only)'].map(
+                (label, i) => (
+                  <label className="check" key={label}>
+                    <input
+                      type="checkbox"
+                      value={['direct', 'used', 'group'][i]}
+                      {...register('methods')}
+                    />
+                    {label}
+                  </label>
+                ),
+              )}
             </>
           )}
           {step === 4 && (
@@ -284,11 +286,14 @@ function Editor({ wish }: { wish?: Wish }) {
               <p>
                 Accepted gifts ·{' '}
                 {method
-                  .map((m) => (m === 'direct' ? 'Brand-new' : m === 'used' ? 'Pre-loved' : 'Group demo'))
+                  .map((m) =>
+                    m === 'direct' ? 'Brand-new' : m === 'used' ? 'Pre-loved' : 'Virtual pledges',
+                  )
                   .join(', ')}
               </p>
               <small>
-                Check your postcard before publishing. Only fictional information belongs here.
+                Check your postcard before publishing. Leave out names, addresses and contact
+                details.
               </small>
             </>
           )}
