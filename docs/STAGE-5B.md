@@ -47,7 +47,23 @@ The [Free Tier project list](https://docs.aws.amazon.com/accounts/latest/referen
 
 Review CloudFormation execution, deployment and asset publishing roles, scoped pass-role and assume-role access, SSM version reads, S3 and ECR asset permissions. Keep explicit application grants in amplify/backend.ts. Project defaults can be broad. Before inviting testers verify Cognito guest and signed-in roles cannot directly read the table or bucket, only the guest catalogue is public, and private grants are enforced. If restricted or overbroad, stop and use the local fallback. Never weaken authorization to make deployment work.
 
-## 5. Stage 5B.3 decision · further approval required
+## 5. Stage 5B.3 decision · blocked pending service activation
+
+### Stage 5B.2 read-only findings · 20 December 2026
+
+The Sydney profile authenticated as an assumed role. STS matched the CLI login account. The installed Node SDK provider chain used by Amplify and the named profile provider used by CDK each authenticated against STS. These checks do not establish deployment permissions. The original browser request timed out, but the saved session worked. No credentials or account identifiers are needed in this report.
+
+- The [Free Tier API](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_freetier_GetAccountPlanState.html) returned FREE and NOT_STARTED despite a credit balance and expiry date. No budgets were returned for the calling account. That does not establish what the parent billing view contains.
+- Amplify ListApps requested signup completion and payment method verification. CloudFormation returned OptInRequired. SSM, Lambda, Cognito user pools, AppSync, DynamoDB and CloudWatch Logs returned SubscriptionRequiredException. S3 returned NotSignedUp. EventBridge denied access. ECR repository listing succeeded.
+- A managed service control policy explicitly denied the account Region status query. Do not change organization controls. Stack, bootstrap and app presence remain unknown. No evidence yet supports changing IAM, purchasing subscriptions or upgrading.
+- Open [AWS Settings](https://settings.aws.com) → Projects → New Project and check for unfinished verification. Check Billing and your email privately. Do not change payment settings, enable advanced features or switch plans. If there is no clear outstanding step, use Support → Project support → Create case under [Basic Support](https://docs.aws.amazon.com/accounts/latest/reference/access-aws-support.html). Ask AWS to reconcile NOT_STARTED and the service errors on the Free Plan. Do not send credentials or login URLs.
+
+### Proposed approval scope
+
+1. After AWS confirms activation, repeat the read-only checks above, including `aws freetier get-account-plan-state --region us-east-1 --query '[accountPlanType,accountPlanStatus]'`. Recheck blocked service calls and verify a matching project. Do not infer activation from credits alone.
+2. Inspect the existing bootstrap or prepare an offline [bootstrap template review](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping-customizing.html). No cloud writes until service access and a scoped execution policy are confirmed. No AdministratorAccess. If changes are needed, obtain a new decision on the exact resources and policy.
+3. Reserve the single sandbox, budget creation, hosting and teardown for separate authorization. Until then use the existing local fallback. No AWS resource changes are part of this proposal.
+
 
 If the standard bootstrap exists, verify its version and trust before proposing reuse. If absent or outdated, first review the CDK bootstrap template, execution policy, IAM roles, artifact bucket, ECR repository, SSM parameter and cleanup implications. Obtain explicit approval before any bootstrap. Do not assume the default execution policy is appropriate or use automatic bootstrap. A browser login alone cannot establish write permissions.
 
