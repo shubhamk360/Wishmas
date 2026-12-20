@@ -1,6 +1,6 @@
 # Wishmas cost worksheet · Sydney · 20 December 2026
 
-These are planning estimates in USD for one environment at a time. No login or billing data was used. The owner reports $100 remaining on the Free Plan through June 20, 2027. Check Billing before each rehearsal. The [Free Plan](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html) can end sooner if credits run out. These are gross usage estimates, not invoices. The **$10 target is a spending goal**, not an enforced cap. The $1, $5 and $10 review points are in [Stage 5B](STAGE-5B.md).
+These are planning estimates in USD for one environment at a time. Stage 5B.3 confirmed the active Free Plan, $100 remaining and June 20, 2027 expiry via read-only API. The eight regional price files were refreshed and matched the original rates. These calculations use assumed usage, not past billing. Check Billing before each rehearsal. The [Free Plan](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html) can end sooner if credits run out. These are gross usage estimates, not invoices. The **$10 target is a spending goal**, not an enforced cap. The $1, $5 and $10 review points are in [Stage 5B](STAGE-5B.md).
 
 ## Gross scenario totals before credits, taxes and free allowances
 
@@ -18,6 +18,8 @@ These are planning estimates in USD for one environment at a time. No login or b
 | Small allowance for CDK assets and supporting requests | 0.05 | 0.05 | 0.05 |
 | **Gross estimate** | **$0.10** | **$0.94** | **$10.94** |
 | If the Cognito monthly allowance alone covers every login | $0.07 | $0.39 | $5.44 |
+
+With local Vite instead of hosting, the seven-day gross estimates are $0.79 and $10.34. Bootstrap has no separate flat fee in this model. The $0.05 allowance covers light artifact and request usage, not a guaranteed maximum.
 
 One 48-hour rehearsal and a separate 100-user week total about **$1.04 gross** under these assumptions. Aim for five controlled accounts and one short-lived sandbox. A thousand active users would exceed the target before allowances. That column is a demand scenario, not a capacity or availability guarantee. The current table has a strict limit per collection, a global revision and a growing cost per read. A large audience would require a different storage and query design.
 

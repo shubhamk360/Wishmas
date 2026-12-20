@@ -1,6 +1,6 @@
 # Stage 5B · AWS Projects in Sydney
 
-**5B.2 covers temporary login and read-only checks only.** No new project, team invitation, IAM change, Organizations setup, account upgrade, advanced features, budget, bootstrap, deployment or deletion is authorized. [Sydney estimate](SYDNEY-COSTS.md) · [Historical readiness audit](STAGE-5A.md).
+**5B.3 read-only verification complete. Deployment awaits approval.** No new project, team invitation, IAM change, Organizations setup, account upgrade, advanced features, budget, bootstrap, deployment or deletion is authorized. [Sydney estimate](SYDNEY-COSTS.md) · [Historical readiness audit](STAGE-5A.md).
 
 ## 1. Use the existing project identity
 
@@ -47,29 +47,122 @@ The [Free Tier project list](https://docs.aws.amazon.com/accounts/latest/referen
 
 Review CloudFormation execution, deployment and asset publishing roles, scoped pass-role and assume-role access, SSM version reads, S3 and ECR asset permissions. Keep explicit application grants in amplify/backend.ts. Project defaults can be broad. Before inviting testers verify Cognito guest and signed-in roles cannot directly read the table or bucket, only the guest catalogue is public, and private grants are enforced. If restricted or overbroad, stop and use the local fallback. Never weaken authorization to make deployment work.
 
-## 5. Stage 5B.3 decision · blocked pending service activation
+## 5. Stage 5B.3 · activation confirmed on 20 December 2026
 
-### Stage 5B.2 read-only findings · 20 December 2026
+After customer verification, the [Free Tier API](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_freetier_GetAccountPlanState.html) returned FREE / ACTIVE twice. The previous NOT_STARTED result and subscription errors are resolved. The balance was $100 with expiry June 20, 2027. No upgrade, support case or separate IAM user is needed for these checks.
 
-The Sydney profile authenticated as an assumed role. STS matched the CLI login account. The installed Node SDK provider chain used by Amplify and the named profile provider used by CDK each authenticated against STS. These checks do not establish deployment permissions. The original browser request timed out, but the saved session worked. No credentials or account identifiers are needed in this report.
+The temporary assumed role matched the local project login account. AWS CLI 2.44.2, the installed Amplify Node provider chain and CDK profile provider all authenticated to STS. The role had one attached policy, zero inline policies and no permissions boundary. No role changes were made. Local versions are Amplify backend 1.25.1, backend CLI 1.10.1, aws-amplify 6.22.3, aws-cdk-lib 2.279.0 and toolkit-lib 1.48.1.
 
-- The [Free Tier API](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_freetier_GetAccountPlanState.html) returned FREE and NOT_STARTED despite a credit balance and expiry date. No budgets were returned for the calling account. That does not establish what the parent billing view contains.
-- Amplify ListApps requested signup completion and payment method verification. CloudFormation returned OptInRequired. SSM, Lambda, Cognito user pools, AppSync, DynamoDB and CloudWatch Logs returned SubscriptionRequiredException. S3 returned NotSignedUp. EventBridge denied access. ECR repository listing succeeded.
-- A managed service control policy explicitly denied the account Region status query. Do not change organization controls. Stack, bootstrap and app presence remain unknown. No evidence yet supports changing IAM, purchasing subscriptions or upgrading.
-- Open [AWS Settings](https://settings.aws.com) → Projects → New Project and check for unfinished verification. Check Billing and your email privately. Do not change payment settings, enable advanced features or switch plans. If there is no clear outstanding step, use Support → Project support → Create case under [Basic Support](https://docs.aws.amazon.com/accounts/latest/reference/access-aws-support.html). Ask AWS to reconcile NOT_STARTED and the service errors on the Free Plan. Do not send credentials or login URLs.
+| Sydney read | Result |
+|---|---|
+| Amplify ListApps, CloudFormation ListStacks | Zero Amplify apps and zero non-deleted stacks |
+| CDKToolkit DescribeStacks, SSM GetParameter and DescribeParameters | Stack absent, default version parameter missing, zero markers under /cdk-bootstrap/ |
+| Lambda GetAccountSettings | 10 concurrent executions. Keep the private rehearsal small and avoid load testing |
+| AppSync ListGraphqlApis, DynamoDB DescribeLimits, Cognito ListUserPools and ListIdentityPools | Successful |
+| S3 ListBuckets, EventBridge ListRules, CloudWatch Logs DescribeLogGroups, ECR DescribeRepositories | Successful. S3 inventory is account-wide |
 
-### Proposed approval scope
+The [IAM simulator](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_testing-policies.html) initially denied 21 of 29 actions without Region context, including reads that succeeded live. With aws:RequestedRegion set to ap-southeast-2, all 81 representative actions across two batches were allowed with no missing context reported. These are principal simulations on wildcard resources. Session constraints, resource policies, actual resource ARNs, project controls and the future execution role may affect deployment. No write was attempted.
 
-1. After AWS confirms activation, repeat the read-only checks above, including `aws freetier get-account-plan-state --region us-east-1 --query '[accountPlanType,accountPlanStatus]'`. Recheck blocked service calls and verify a matching project. Do not infer activation from credits alone.
-2. Inspect the existing bootstrap or prepare an offline [bootstrap template review](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping-customizing.html). No cloud writes until service access and a scoped execution policy are confirmed. No AdministratorAccess. If changes are needed, obtain a new decision on the exact resources and policy.
-3. Reserve the single sandbox, budget creation, hosting and teardown for separate authorization. Until then use the existing local fallback. No AWS resource changes are part of this proposal.
+<details><summary>Simulated actions in Sydney</summary>
 
+```text
+amplify:GetApp
+appsync:CreateDataSource
+appsync:CreateGraphqlApi
+appsync:CreateResolver
+cloudformation:CreateChangeSet
+cloudformation:CreateStack
+cloudformation:DeleteChangeSet
+cloudformation:DeleteStack
+cloudformation:DescribeChangeSet
+cloudformation:DescribeStackEvents
+cloudformation:DescribeStackResources
+cloudformation:DescribeStacks
+cloudformation:ExecuteChangeSet
+cloudformation:GetTemplate
+cloudformation:GetTemplateSummary
+cloudformation:ListStackResources
+cloudformation:ListStacks
+cloudformation:RollbackStack
+cloudformation:UpdateStack
+cloudformation:ValidateTemplate
+cognito-identity:CreateIdentityPool
+cognito-identity:SetIdentityPoolRoles
+cognito-idp:CreateUserPool
+cognito-idp:CreateUserPoolClient
+dynamodb:CreateTable
+ecr:CreateRepository
+ecr:DeleteRepository
+ecr:DescribeRepositories
+ecr:PutImageScanningConfiguration
+ecr:PutLifecyclePolicy
+ecr:SetRepositoryPolicy
+ecr:TagResource
+events:PutRule
+events:PutTargets
+iam:AttachRolePolicy
+iam:CreatePolicy
+iam:CreatePolicyVersion
+iam:CreateRole
+iam:CreateServiceLinkedRole
+iam:DeletePolicy
+iam:DeletePolicyVersion
+iam:DeleteRole
+iam:DeleteRolePolicy
+iam:DetachRolePolicy
+iam:GetPolicy
+iam:GetPolicyVersion
+iam:GetRole
+iam:ListAttachedRolePolicies
+iam:ListRolePolicies
+iam:PassRole
+iam:PutRolePolicy
+iam:TagPolicy
+iam:TagRole
+iam:UpdateAssumeRolePolicy
+lambda:AddPermission
+lambda:CreateFunction
+logs:CreateLogGroup
+logs:PutRetentionPolicy
+s3:CreateBucket
+s3:DeleteBucket
+s3:DeleteObject
+s3:GetBucketLocation
+s3:GetBucketPolicy
+s3:GetObject
+s3:ListBucket
+s3:PutBucketOwnershipControls
+s3:PutBucketPolicy
+s3:PutBucketPublicAccessBlock
+s3:PutBucketTagging
+s3:PutBucketVersioning
+s3:PutEncryptionConfiguration
+s3:PutLifecycleConfiguration
+s3:PutObject
+ssm:AddTagsToResource
+ssm:DeleteParameter
+ssm:GetParameter
+ssm:GetParameters
+ssm:ListTagsForResource
+ssm:PutParameter
+sts:AssumeRole
+sts:GetCallerIdentity
+```
 
-If the standard bootstrap exists, verify its version and trust before proposing reuse. If absent or outdated, first review the CDK bootstrap template, execution policy, IAM roles, artifact bucket, ECR repository, SSM parameter and cleanup implications. Obtain explicit approval before any bootstrap. Do not assume the default execution policy is appropriate or use automatic bootstrap. A browser login alone cannot establish write permissions.
+</details>
+
+### Proposed Stage 5B.4 · bootstrap only, pending explicit approval
+
+1. Recheck the account, Region, active plan and absence of the stack immediately before any change. Review the local toolkit-lib template at lib/api/bootstrap/bootstrap-template.yaml. Do not use default bootstrap or start ampx to bootstrap automatically. [CDK defaults to AdministratorAccess](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping-customizing.html).
+2. Prepare a customer-managed CloudFormation execution policy limited to the Wishmas resources in section 6. Review the actual policy JSON, resource prefixes, permission boundary for generated roles, PassRole targets and service conditions before authorizing IAM writes. Exclude user management, account changes and unrelated workloads. If resource scoping cannot be established, stop. Do not broaden the signed-in developer role.
+3. Proposed CloudFormation stack CDKToolkit in Sydney only, qualifier hnb659fds, version 34 in the inspected template. Create one private versioned S3 staging bucket with public access blocked and its bucket policy, one private ECR repository, five roles for file publishing, image publishing, lookups, deployment and CloudFormation execution, supporting policies and one SSM version parameter. Use AWS_MANAGED_KEY for FileAssetsBucketKmsKeyId, no custom KMS key, and no external trusted accounts. Explicitly supply the reviewed execution policy. Review the template’s broad lookup ReadOnlyAccess separately. The asset bucket has a retain policy.
+4. Stop after checking the stack status, version, role trust, actual permissions, asset encryption and public access settings. Sandbox deletion will not remove these shared resources or the retained assets. No deletion without inventory and approval. No bootstrap command should be executed while its execution policy is undecided.
 
 If a service or role is blocked, keep the React mock on port 5173 and demonstrate the separate [SAM fallback](../DEMO.md) on port 3000 with temporary SQLite. Ask AWS Support about the specific denied action before considering any account change. No deployment is required to run either locally.
 
-## 6. Create exactly one sandbox
+## 6. Stage 5B.5 · one sandbox, separate approval
+
+The backend defines a Cognito Lite user pool, app client, identity pool and guest/signed-in roles, AppSync with six operations backed by one 512 MB Node 22 Lambda, one on-demand DynamoDB table with pending index and TTL, one private photo bucket with one-day staging expiry, a 15-minute EventBridge rule, invoke permissions and seven-day application logs. Expect CDK helper resources and nested stacks. Check the synthesized inventory before deployment. No hosting, additional sandbox, budget, customer-managed encryption key or VPC is planned.
 
 Only after separate sandbox authorization and a compatible bootstrap, confirm the clean local revision, time limit and cleanup permission. Check CloudFormation for an existing matching sandbox first. Use the local locked CLI. [Amplify sandbox guide](https://docs.amplify.aws/react/deploy-and-host/sandbox-environments/setup/).
 
