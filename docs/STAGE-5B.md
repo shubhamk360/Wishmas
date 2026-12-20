@@ -1,6 +1,6 @@
 # Stage 5B · AWS Projects in Sydney
 
-**5B.3 read-only verification complete. Deployment awaits approval.** No new project, team invitation, IAM change, Organizations setup, account upgrade, advanced features, budget, bootstrap, deployment or deletion is authorized. [Sydney estimate](SYDNEY-COSTS.md) · [Historical readiness audit](STAGE-5A.md).
+**5B.4 bootstrap preparation complete. Deployment awaits approval.** No new project, team invitation, IAM change, Organizations setup, account upgrade, advanced features, budget, bootstrap, deployment or deletion is authorized. [Sydney estimate](SYDNEY-COSTS.md) · [Historical readiness audit](STAGE-5A.md).
 
 ## 1. Use the existing project identity
 
@@ -151,12 +151,9 @@ sts:GetCallerIdentity
 
 </details>
 
-### Proposed Stage 5B.4 · bootstrap only, pending explicit approval
+### Stage 5B.4 · prepared locally, no provisioning
 
-1. Recheck the account, Region, active plan and absence of the stack immediately before any change. Review the local toolkit-lib template at lib/api/bootstrap/bootstrap-template.yaml. Do not use default bootstrap or start ampx to bootstrap automatically. [CDK defaults to AdministratorAccess](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping-customizing.html).
-2. Prepare a customer-managed CloudFormation execution policy limited to the Wishmas resources in section 6. Review the actual policy JSON, resource prefixes, permission boundary for generated roles, PassRole targets and service conditions before authorizing IAM writes. Exclude user management, account changes and unrelated workloads. If resource scoping cannot be established, stop. Do not broaden the signed-in developer role.
-3. Proposed CloudFormation stack CDKToolkit in Sydney only, qualifier hnb659fds, version 34 in the inspected template. Create one private versioned S3 staging bucket with public access blocked and its bucket policy, one private ECR repository, five roles for file publishing, image publishing, lookups, deployment and CloudFormation execution, supporting policies and one SSM version parameter. Use AWS_MANAGED_KEY for FileAssetsBucketKmsKeyId, no custom KMS key, and no external trusted accounts. Explicitly supply the reviewed execution policy. Review the template’s broad lookup ReadOnlyAccess separately. The asset bucket has a retain policy.
-4. Stop after checking the stack status, version, role trust, actual permissions, asset encryption and public access settings. Sandbox deletion will not remove these shared resources or the retained assets. No deletion without inventory and approval. No bootstrap command should be executed while its execution policy is undecided.
+Read the [bootstrap review, exact commands and cleanup plan](BOOTSTRAP.md) before any change. Use the customized template only. The default administrator execution policy is forbidden. The reviewed template uses SSE-S3, five CDK roles, a restricted lookup role, four execution policies and one required sandbox role boundary. No stack or IAM creation is approved by this document.
 
 If a service or role is blocked, keep the React mock on port 5173 and demonstrate the separate [SAM fallback](../DEMO.md) on port 3000 with temporary SQLite. Ask AWS Support about the specific denied action before considering any account change. No deployment is required to run either locally.
 

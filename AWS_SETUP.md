@@ -12,7 +12,7 @@ The [official AWS CLI v2 installer](https://docs.aws.amazon.com/cli/latest/userg
 
 Read the [readiness report and feature matrix](docs/STAGE-5A.md) and [Sydney cost worksheet](docs/SYDNEY-COSTS.md). The earlier Mumbai assumptions are historical. Use browser login for the existing project and the Sydney wishmas-dev profile. Skip IAM user creation and SSO setup. Only temporary authentication and read-only inspection are approved.
 
-The [Stage 5B runbook](docs/STAGE-5B.md) covers private identity checks, $1, $5 and $10 spending checkpoints, permission review, conditional bootstrap, one short-lived sandbox, verification and cleanup. Budget alerts can arrive late. Exiting a sandbox process leaves resources running. Confirm teardown approval before provisioning.
+The [scoped bootstrap package](docs/BOOTSTRAP.md) is prepared for review only. Do not use automatic bootstrap. The [Stage 5B runbook](docs/STAGE-5B.md) covers private identity checks, $1, $5 and $10 spending checkpoints, permission review, conditional bootstrap, one short-lived sandbox, verification and cleanup. Budget alerts can arrive late. Exiting a sandbox process leaves resources running. Confirm teardown approval before provisioning.
 
 ## Stage 6 requires separate approval
 
