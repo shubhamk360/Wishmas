@@ -1,5 +1,9 @@
-import { schema, operations } from './schema'
-import { defineAuth, defineBackend, defineData, defineStorage } from '@aws-amplify/backend'
+import { limitSandboxRoles } from './sandbox-roles'
+import { operations } from './schema'
+import { auth } from './auth/resource'
+import { data } from './data/resource'
+import { storage } from './storage/resource'
+import { defineBackend } from '@aws-amplify/backend'
 import { Table, AttributeType, BillingMode, ProjectionType } from 'aws-cdk-lib/aws-dynamodb'
 import { Stack, Duration } from 'aws-cdk-lib'
 import { Rule, Schedule } from 'aws-cdk-lib/aws-events'
@@ -7,16 +11,8 @@ import { LambdaFunction } from 'aws-cdk-lib/aws-events-targets'
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam'
 import type { CfnBucket } from 'aws-cdk-lib/aws-s3'
 
-const auth = defineAuth({
-  loginWith: { email: true },
-  userAttributes: {
-    givenName: { mutable: true },
-    'custom:city': { dataType: 'String', mutable: true, maxLen: 40 },
-  },
-})
-const data = defineData({ schema, authorizationModes: { defaultAuthorizationMode: 'userPool' } })
-const storage = defineStorage({ name: 'wishmasPhotos' })
 const backend = defineBackend({ auth, data, storage, operations })
+limitSandboxRoles(backend.stack)
 // Password-based sign-in only. Keep the plan explicit for the rehearsal.
 backend.auth.resources.cfnResources.cfnUserPool.userPoolTier='LITE'
 const fn = backend.operations.resources.lambda
