@@ -50,7 +50,7 @@ sequenceDiagram
   Lambda->>DynamoDB: Advance stage and remove grant
 ```
 
-The grant stores an immutable fictional site choice, independently of the editable label. No real contact fields are provided. Already viewed or copied details cannot be recalled. Revocation cancels the reservation before order or dispatch. Authorization enforces the deadline on every read. A scheduled rule queries the sparse expiry index every 15 minutes to record reminders and expirations. TTL only cleans up rate records. The mock evaluates deadlines on access and refreshes every 30 seconds. Report and block are private local records without a staffed moderation service. Keep all sharing fictional. Free text and photos cannot guarantee removal of personal information.
+An adult recipient or guardian explicitly consents to sharing the selected fictional site and phone together. Changing the selected site requires fresh consent. The grant stores an immutable fictional site choice, independently of the editable label. No real contact fields are provided. Already viewed or copied details cannot be recalled. Revocation cancels the reservation before order or dispatch. Authorization enforces the deadline on every read. A scheduled rule queries the sparse expiry index every 15 minutes to record reminders and expirations. TTL only cleans up rate records. The mock evaluates deadlines on access and refreshes every 30 seconds. The AWS client polls every 90 seconds in visible tabs. Private delivery details clear when the tab is hidden. Report and block are private local records without a staffed moderation service. Keep all sharing fictional. Free text and photos cannot guarantee removal of personal information.
 
 ## Storage and access patterns
 

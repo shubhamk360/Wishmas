@@ -14,11 +14,15 @@ Use Node 24 and npm 11. From the repository root run `npm ci` then `npm run dev`
 - My Christmas contains offers, deliveries, contributions, saved letters, postcards and the fictional address book. The development-only reset button erases **all local demo accounts and records for this origin** after confirmation. Existing Phase 3 accounts are retained on upgrade. Previously matched items remain historical records.
 - Explore is public. Up to six available letters appear on Home. The Wish Tree rotates physical gifts with eligible group wishes. Surprise Me uses a shopping budget. Community counts exclude sample letters and simulated pledges.
 
+## AWS readiness
+
+Review the [Stage 5A security report and feature matrix](docs/STAGE-5A.md), [Mumbai cost worksheet](docs/MUMBAI-COSTS.md) and [Stage 5B execution and cleanup plan](docs/STAGE-5B.md). AWS access and deployment remain pending approval.
+
 ## Verification
 
 Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run check:lambda`, `npm run test:e2e` and `npm run build`. Playwright requires Chrome. It captures desktop and narrow screenshots in test-results. Root dist is separate from app/dist.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the state machine and data boundaries and [AWS_SETUP.md](AWS_SETUP.md) for Stage 4 local source and later approval gates. No cloud deployment or live AWS integration is claimed. The API and delivery controls are intended for a small, fictional hackathon demonstration. Do not enable real residential data, payments or private address exchange with minors.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the state machine and data boundaries and [AWS_SETUP.md](AWS_SETUP.md) for Stage 5A local checks and approval gates. No cloud deployment or live AWS integration is claimed. The API and delivery controls are intended for a small, fictional hackathon demonstration. Do not enable real residential data, payments or private address exchange with minors.
 
 ## Credits
 
