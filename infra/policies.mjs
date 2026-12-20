@@ -139,6 +139,10 @@ export function policies(id) {
         'CreateFunction DeleteFunction GetFunction GetFunctionConfiguration GetFunctionCodeSigningConfig GetFunctionRecursionConfig GetFunctionScalingConfig GetRuntimeManagementConfig GetPolicy RemovePermission UpdateFunctionCode UpdateFunctionConfiguration ListTags TagResource UntagResource',
         fn,
       ),
+      allow('lambda', 'InvokeFunction', [
+        arn('lambda', 'function:amplify-wishmas-wishmas-s-CustomS3AutoDeleteObject-*'),
+        arn('lambda', 'function:amplify-wishmas-wishmas-s-CustomCDKBucketDeploymen-*'),
+      ]),
       allow('lambda', 'AddPermission', fn, {
         StringEquals: { 'lambda:Principal': 'events.amazonaws.com' },
       }),

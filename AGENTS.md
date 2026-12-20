@@ -1,6 +1,8 @@
 # Wishmas project context for Codex
 
-## Stage 5B.4 Sydney bootstrap complete
+## Stage 5B.5 Sydney sandbox blocked
+
+Leave the nonempty ROLLBACK_FAILED stack and permissions boundary untouched. Use local React and the separate SAM fallback. See docs/STAGE-5B.md.
 
 The active product is the strict TypeScript React/Vite app under src/. Direct physical gifts and pre-loved items come first. Simulated group pledges are secondary. Never process payments, place orders or collect actual addresses. The only permissible delivery sites are the built-in fictional choices. Preserve the original art, typography, responsive navigation and reduced-motion support.
 

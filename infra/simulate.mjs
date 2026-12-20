@@ -50,6 +50,11 @@ function check(label, docs, resource, context, yes, no) {
   }
 }
 const execution = Object.values(exec)
+const helper = 'arn:aws:lambda:' + region + ':' + id + ':function:amplify-wishmas-wishmas-s-'
+const invoke = ['lambda:InvokeFunction']
+check('cleanup helper', execution, helper + 'CustomS3AutoDeleteObject-example', {}, invoke, [])
+check('publish helper', execution, helper + 'CustomCDKBucketDeploymen-example', {}, invoke, [])
+check('no business function invocation', execution, helper + 'wishmasoperations-example', {}, [], invoke)
 const managed = { 'iam:PermissionsBoundary': iam + 'policy/WishmasSydneyBoundary' }
 const lambda = { 'iam:PassedToService': 'lambda.amazonaws.com' }
 check(

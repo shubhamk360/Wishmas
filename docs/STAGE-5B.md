@@ -1,6 +1,8 @@
 # Stage 5B · AWS Projects in Sydney
 
-**5B.4 bootstrap deployed and verified. Sandbox awaits approval.** No new project, team invitation, IAM change, Organizations setup, account upgrade, advanced features, budget, bootstrap, deployment or deletion is authorized. [Sydney estimate](SYDNEY-COSTS.md) · [Historical readiness audit](STAGE-5A.md).
+**5B.5 stopped at ROLLBACK_FAILED.** CDKToolkit is live. CloudFormation could invoke the storage helper after the scoped Compute v2 change. Publishing the two generated AWS CLI layers failed because their names lacked the sandbox prefix. The data stack then failed to delete when the cleanup role boundary denied s3:GetBucketTagging. Authentication and storage stacks remained. No live React connection or hosted frontend was verified. Retained resources may incur charges. Do not retry deployment or run cleanup instructions below against this nonempty stack without a new review and explicit approval.
+
+The following is the earlier runbook. No new project, team invitation, IAM change, Organizations setup, account upgrade, advanced features, budget, bootstrap, deployment or deletion is authorized. [Sydney estimate](SYDNEY-COSTS.md) · [Historical readiness audit](STAGE-5A.md).
 
 ## 1. Use the existing project identity
 
