@@ -1,6 +1,6 @@
 # Wishmas · Stage 5B.4 approval package
 
-**Prepared, not applied.** Only for the existing Sydney project, one checkout named wishmas in package.json and sandbox identifier wishmas. No paid upgrade, IAM user, access key, role attachment to the human identity, budget, public hosting or sandbox is included. The previous service check found an empty Sydney CloudFormation inventory. This bootstrap occupies the account's standard CDK names. Stop if another application uses them.
+**Prepared, not applied.** Only for the existing Sydney project, one checkout named wishmas in package.json and sandbox identifier wishmas. No paid upgrade, IAM user, access key, role attachment to the human identity, budget, public hosting or sandbox is included. The final read-only check found zero active Sydney stacks, no CDK SSM markers, no matching ECR repositories or S3 buckets, and no conflicting IAM role or policy paths. Repeat the check before applying. This bootstrap occupies the account's standard CDK names. Stop if another application uses them.
 
 ## What was checked
 
@@ -137,4 +137,3 @@ Repeat inventory checks and review Billing after usage settles. Never delete ser
 ## Cost
 
 No new charges from a deployed stack during this review. No separate hourly CDK server. The private versioned bucket uses SSE-S3, with old versions expiring after 30 days and incomplete uploads after one day. Current versions can remain indefinitely. No customer-managed KMS key. Empty ECR has no stored images. For scale, 30 MB of objects at $0.025/GB-month is about $0.00075/month per copy, plus requests. Images, retained versions, helper logs and retries can add cost. The [Sydney worksheet](SYDNEY-COSTS.md) budgets $0.05 for supporting usage within a roughly $0.10 five-person, 48-hour rehearsal, before credits. This is not a cap. [CloudFormation pricing](https://aws.amazon.com/cloudformation/pricing/) · [ECR pricing](https://aws.amazon.com/ecr/pricing/).
-
