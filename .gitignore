@@ -26,3 +26,18 @@ credentials
 .npmrc
 /cdk.out/
 /amplifyconfiguration.json
+
+# Local recordings, working notes and account-specific tooling
+/*.mp4
+/AGENTS.md
+/DEMO-SCRIPT.md
+/DEMO.md
+/AWS_SETUP.md
+/docs/AMPLIFY-PLAN.md
+/docs/MUMBAI-COSTS.md
+/docs/SYDNEY-COSTS.md
+/docs/STAGE-5A.md
+/docs/STAGE-5B.md
+/docs/BOOTSTRAP.md
+/infra/
+/app/

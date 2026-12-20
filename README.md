@@ -2,7 +2,7 @@
 
 **A Christmas gift exchange where a wish starts with a letter and ends with a thank-you postcard.**
 
-[**Open Wishmas live**](https://wishmas.amplify.app/) · [Try it locally](#run-wishmas) · [Submission](SUBMISSION.md) · [Video script](DEMO-SCRIPT.md) · [Architecture](ARCHITECTURE.md)
+[**Open Wishmas live**](https://wishmas.amplify.app/) · [Try it locally](#run-wishmas) · [Submission](SUBMISSION.md) · [Python and SAM](sam/README.md) · [Architecture](ARCHITECTURE.md)
 
 ![Wishmas homepage with Santa and the Christmas countdown](docs/screenshots/hero.png)
 
@@ -36,7 +36,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost](http://127.0.0.1:5173/). In **two fresh tabs of the same browser profile**, visit [/login?tools=1](http://127.0.0.1:5173/login?tools=1). Choose Rahul in one and Priya in the other. Priya can offer Rahul the sample jacket. Switch to Rahul’s dashboard to accept, then return to Priya to see the reservation. [Full walkthrough](DEMO.md).
+Open [localhost](http://127.0.0.1:5173/). In **two fresh tabs of the same browser profile**, visit [/login?tools=1](http://127.0.0.1:5173/login?tools=1). Choose Rahul in one and Priya in the other. Priya can offer Rahul the sample jacket. Switch to Rahul’s dashboard to accept, then return to Priya to see the reservation.
 
 Local accounts share IndexedDB on that origin. Development shortcuts are local only. Anyone controlling the browser can inspect local records. Use fictional details and throwaway passwords.
 
@@ -59,20 +59,20 @@ flowchart TD
 
 **AWS status.** Amplify hosts the [public site](https://wishmas.amplify.app/). The Gen 2 backend is deployed in Sydney. Two separate Chrome sessions verified Cognito sign-up and login, a wish and S3 photo across reloads, approval and restricted delivery access, shipment, receipt and a private thank-you card. Test accounts were confirmed administratively. Email-code delivery remains unverified.
 
-The public build uses AWS data. The local walkthrough uses a separate seeded IndexedDB board. The original video shows that earlier local version and the deployment obstacle resolved since recording. Treat the hosted site as a hackathon sandbox. Use fictional details only.
+The public build uses AWS data. The local walkthrough uses a separate seeded IndexedDB board. Treat the hosted site as a hackathon sandbox. Use fictional details only.
 
 Amplify Gen 2 defines the backend in [amplify/](amplify/). Cognito manages accounts and guest identities. AppSync routes requests to Lambda. DynamoDB stores the board and private activity. S3 serves photos through expiring links. EventBridge checks for expired reservations. CloudFormation manages the stacks.
 
-For an existing authorized sandbox, keep its generated `amplify_outputs.json` in the repository root locally and run `VITE_WISHMAS_ADAPTER=aws npm run dev -- --port 5174`. Missing configuration fails closed. See [deployment and cleanup](docs/STAGE-5B.md), [restricted bootstrap](docs/BOOTSTRAP.md) and [Sydney costs](docs/SYDNEY-COSTS.md). Provisioning can incur charges.
+To run against your own configured Amplify backend, place its generated `amplify_outputs.json` in the project root and run `VITE_WISHMAS_ADAPTER=aws npm run dev -- --port 5174`. Keep that file out of Git. See [deployment and client configuration](ARCHITECTURE.md#deployment) for prerequisites and runtime settings.
 
-**Separate fallback.** [AWS SAM CLI and Docker](AWS-LOCAL.md) emulate the original Python Lambda and API locally with SQLite. Run `python3 run.py` for the standalone original. Its static client lives in `app/dist`. Neither fallback powers the React dashboard.
+**Independent Python implementation.** The [SAM guide](sam/README.md) covers the original storefront, Lambda handler and SQLite-backed local API. Run `python3 sam/run.py` without Docker or use SAM CLI to emulate Lambda. The bundled client in `sam/app/dist/` is required at runtime.
 
 ## Trust, trade-offs and next steps
 
 - **Two Santas, one gift.** Conditional writes protect the reservation when two decisions arrive together. Only the requester can approve. The giver cannot approve their own offer.
 - **Consent can change.** Private details stay out of the public catalogue. The server checks the active grant on each reveal. Revocation cannot erase a copy someone already saw.
 - **Fictional delivery only.** Use adult guardians for children. Never submit real contact details, real orders or identifying photos. Free-text filters cannot replace moderation.
-- **Next steps.** Test at higher concurrency, add human moderation and investigate pickup points before considering real deliveries. The [security review](docs/STAGE-5A.md) records the pre-deployment assessment.
+- **Next steps.** Test at higher concurrency, add human moderation and investigate pickup points before considering real deliveries.
 
 ## Verification
 
@@ -83,7 +83,7 @@ npm test
 npm run check:lambda
 npm run test:e2e  # requires Chrome
 npm run build
-python3 -m unittest -v
+python3 -m unittest discover -s sam -v
 ```
 
 Vitest, React Testing Library and Playwright cover funding, authorization, gifting, consent, browser journeys and responsive layouts.
@@ -92,4 +92,4 @@ Vitest, React Testing Library and Playwright cover funding, authorization, gifti
 
 **Shubham Kole** · [AWS Winter Hacks 2026 by WeMakeDevs](https://www.wemakedevs.org/aws/winter)
 
-ChatGPT and OpenAI Codex assisted with planning, code, testing and writing. OpenAI image generation supplied Santa and fictional product art. Fredoka, Caveat and Nunito are distributed under the SIL Open Font License. See [public](public/) and [the original font licence](app/dist/OFL.txt).
+ChatGPT and OpenAI Codex assisted with planning, code, testing and writing. OpenAI image generation supplied Santa and fictional product art. Fredoka, Caveat and Nunito are distributed under the SIL Open Font License. See [public](public/) and [the original font licence](sam/app/dist/OFL.txt).

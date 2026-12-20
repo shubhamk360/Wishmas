@@ -2,13 +2,17 @@
 
 Everyone deserves a Santa. Anyone can be one.
 
-The React app and the independent Python/SAM prototype have separate data and delivery semantics. Only the React implementation supports the new flows.
+The React storefront and the [Python SAM application](sam/README.md) are independent. Each has its own client, account data and storage. The public site uses React.
 
 ## Deployment
 
-[Wishmas](https://wishmas.amplify.app/) uses an existing Amplify Gen 3 frontend linked to GitHub main and a separate Amplify Gen 2 sandbox in Sydney. Hosting builds the Vite client. The spa_fallback setting in amplify.jsonc serves index.html for unmatched extensionless routes while preserving static files. The hosted build selects AWS via VITE_WISHMAS_ADAPTER and reads VITE_WISHMAS_PUBLIC_CONFIG, an allowlisted JSON string of public Cognito and AppSync client settings plus the schema version. These settings are visible to browsers. Never put secrets in Vite variables. Local AWS mode uses ignored amplify_outputs.json instead.
+[Wishmas](https://wishmas.amplify.app/) runs on Amplify Gen 3 hosting with a separate Amplify Gen 2 backend in Sydney. The GitHub integration builds the Vite client from `main`. [amplify.jsonc](amplify.jsonc) sets the output directory to `dist` and serves `index.html` for unmatched extensionless routes. Built files keep their original content types.
 
-The deployed Lambda reads AppSync's top-level fieldName and aliases DynamoDB's reserved ttl attribute. Two isolated browser sessions verified cross-account persistence, signed image retrieval, denial of self-gifting and unauthorized acceptance, consent and revocation on order, recipient-only receipt confirmation and postcard visibility. The test used fictional delivery sites and administrative confirmation of Cognito sign-ups. The original SAM project remains separate.
+- **Browser-only development.** Run `npm ci` and `npm run dev`. No AWS credentials are needed.
+- **AWS development.** The entry point is [amplify/backend.ts](amplify/backend.ts). Use a CDK-bootstrapped AWS environment with temporary credentials and appropriate deployment permissions. For a separate development environment, run `npx ampx sandbox --identifier personal --once` and use the generated outputs as described in the [README](README.md#how-it-works). This provisions billable resources. The deployed sandbox uses a dedicated permissions boundary via [sandbox-roles.ts](amplify/sandbox-roles.ts). The identifier `wishmas` is reserved for that configuration.
+- **Hosted client.** Set `VITE_WISHMAS_ADAPTER=aws` and supply `VITE_WISHMAS_PUBLIC_CONFIG` as JSON containing the public Amplify outputs version, Cognito auth settings and AppSync data settings. These are visible to browsers. Never put credentials or signing secrets in Vite variables. Local AWS mode reads the ignored `amplify_outputs.json` instead.
+
+Two isolated Chrome sessions verified cross-account persistence, signed image retrieval and the gifting flow through receipt and a private postcard. Tests rejected self-gifting, unauthorized acceptance and delivery access outside an active grant. The accounts used administrative confirmation, so email-code delivery remains unverified.
 
 ## Trust boundaries
 
@@ -27,7 +31,7 @@ flowchart LR
 
 The mock serializes writes inside IndexedDB. Browser users can inspect the entire database, so use only fictional profiles and locations. Mock email accounts use salted PBKDF2 digests and eight-hour sessions. The active adapter loads at startup. AWS mode fails closed when configuration is absent. No data is synchronized between modes.
 
-The cloud source uses one Lambda with six named operations to keep permissions and deployment complexity manageable for the event. Cognito identifies users. Only the catalogue permits guest identity-pool access. AppSync exposes no model CRUD. The Lambda validates actions again, takes the actor from the AppSync identity, and delegates to the same rules as the mock. It limits mutations and uploads to 45 per identity per minute. The shared runtime role is a compromise. Split image, address and public read handlers before scaling.
+The backend uses one Lambda with six named operations to keep permissions and deployment complexity manageable for the event. Cognito identifies users. Only the catalogue permits guest identity-pool access. AppSync exposes no model CRUD. The Lambda validates actions again, takes the actor from the AppSync identity, and delegates to the same rules as the mock. It limits mutations and uploads to 45 per identity per minute. The shared runtime role is a compromise. Split image, address and public read handlers before scaling.
 
 ## State and consent
 
@@ -82,7 +86,7 @@ For larger boards migrate to records per wish, account, offer and contribution. 
 
 ## Products and media
 
-Retailer recognition accepts full HTTPS product links for Amazon India, Flipkart and Myntra. The parser removes tracking parameters, preserves a valid Flipkart product ID, and never fetches the supplied URL. Automatic catalogues require approved provider access. See [Amazon Creators API](https://affiliate-program.amazon.in/creatorsapi/docs/) and [Flipkart affiliate API](https://affiliate.flipkart.com/api-docs/af_overview.html). Use manual entry when unavailable. Tracking links are optional and limited to recognized HTTPS paths.
+Retailer recognition accepts full HTTPS product links for Amazon India, Flipkart and Myntra. The parser removes tracking parameters, preserves a valid Flipkart product ID, and never fetches the supplied URL. Automatic catalogues require approved provider access. Use manual entry when unavailable. Tracking links are optional and limited to recognized HTTPS paths.
 
 The browser converts JPEG, PNG or WebP files up to 8 MB into compact JPEGs. Lambda decodes and re-encodes bounded JPEG pixels, removes metadata, and stages the result under the caller's identity. Publishing copies to opaque S3 keys. Only photos in the authorized projection receive three-minute signed URLs. Treat those URLs as short-lived bearer capabilities. Stage objects expire via a one-day lifecycle policy. Replacement and removal clean up previous photos on a best-effort basis. A failed write after a copy can orphan an object. Add reconciliation and retention policies before production.
 
