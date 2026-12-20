@@ -82,6 +82,7 @@ export function policies(id) {
         helper('publish', 'cleanup'),
       ),
       allow('s3', 'PutBucketPolicy GetBucketPolicy', bucket, helper('cleanup')),
+      allow('s3', 'GetBucketTagging', 'arn:aws:s3:::amplify-wishmas-wishmas-s-*', helper('cleanup')),
       allow(
         's3',
         'GetObject GetObjectVersion PutObject PutObjectTagging AbortMultipartUpload',
@@ -146,6 +147,16 @@ export function policies(id) {
       allow('lambda', 'AddPermission', fn, {
         StringEquals: { 'lambda:Principal': 'events.amazonaws.com' },
       }),
+      allow(
+        'lambda',
+        'PublishLayerVersion ListLayerVersions DeleteLayerVersion GetLayerVersion',
+        [
+          arn('lambda', 'layer:modelIntrospectionSchemaBucketDeploymentAwsCliLayer13C432F7'),
+          arn('lambda', 'layer:modelIntrospectionSchemaBucketDeploymentAwsCliLayer13C432F7:*'),
+          arn('lambda', 'layer:amplifyDataAmplifyCodegenAssetsAmplifyCodegenAssetsDeploymentAwsCliLayerE322F905'),
+          arn('lambda', 'layer:amplifyDataAmplifyCodegenAssetsAmplifyCodegenAssetsDeploymentAwsCliLayerE322F905:*'),
+        ],
+      ),
       allow(
         'lambda',
         'PublishLayerVersion ListLayerVersions DeleteLayerVersion GetLayerVersion',

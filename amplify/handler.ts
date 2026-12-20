@@ -8,12 +8,13 @@ import { parseAction } from './validation'
 import { signPhotos, stage, publishImages, discard } from './images'
 type Event = {
   source?: string
-  info?: { fieldName: string }
+  // Amplify Gen 2 maps ctx.stash.fieldName directly onto the Lambda payload.
+  fieldName?: string
   identity?: { sub?: string }
   arguments: { input?: string; id?: string; cursor?: number; url?: string }
 }
 async function processEvent(event: Event) {
-  const fn = event.info?.fieldName,
+  const fn = event.fieldName,
     user = event.identity?.sub
   if (!fn && event.source === 'aws.events') {
     if (await due()) {

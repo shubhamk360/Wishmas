@@ -4,11 +4,24 @@ import { DynamoDBDocumentClient, TransactGetCommand, TransactWriteCommand } from
 import { encode, decode } from 'jpeg-js'
 import { sanitize } from '../../amplify/images'
 import { handler } from '../../amplify/handler'
-import { empty, transaction } from '../../amplify/store'
+import { empty, limit, transaction } from '../../amplify/store'
 import { parseAction } from '../../amplify/validation'
 import { schema } from '../../amplify/schema'
 afterEach(() => {
   vi.restoreAllMocks()
+})
+
+test('rate limiting aliases DynamoDB reserved words', async () => {
+  const send = vi.spyOn(DynamoDBDocumentClient.prototype, 'send').mockResolvedValue(undefined)
+  await limit('fictional')
+  expect(send).toHaveBeenCalledWith(
+    expect.objectContaining({
+      input: expect.objectContaining({
+        UpdateExpression: 'SET #ttl = :end ADD #n :one',
+        ExpressionAttributeNames: { '#n': 'requests', '#ttl': 'ttl' },
+      }),
+    }),
+  )
 })
 
 test('transformed AppSync schema exposes only the guest catalogue', () => {
@@ -33,7 +46,7 @@ test('Lambda checks identity, ignores ownership and totals, limits public projec
   const act = (action: unknown, sub: string = user) =>
     handler({
       identity: { sub },
-      info: { fieldName: 'act' },
+      fieldName: 'act',
       arguments: { input: JSON.stringify(action) },
     })
   await expect(act({}, '')).rejects.toThrow()
@@ -54,12 +67,12 @@ test('Lambda checks identity, ignores ownership and totals, limits public projec
       methods: ['group'],
     },
   })
-  const board = JSON.parse(await handler({ info: { fieldName: 'catalogue' }, arguments: {} }))
+  const board = JSON.parse(await handler({ fieldName: 'catalogue', arguments: {} }))
   expect(board.wishes[0].raisedPaise).toBe(0)
   expect(JSON.stringify(board)).not.toContain(user)
   await act({ kind: 'profile', profile }, 'other')
   await expect(act({ kind: 'remove', id, owner: user }, 'other')).rejects.toThrow()
-  await expect(handler({ info: { fieldName: 'delivery' }, arguments: { id } })).rejects.toThrow()
+  await expect(handler({ fieldName: 'delivery', arguments: { id } })).rejects.toThrow()
   expect(() => parseAction('{"kind":"decide","accept":1}')).toThrow()
 })
 test('conditional commit keeps grants and the winning reservation in a single revision', () => {
@@ -90,7 +103,7 @@ test('Lambda authorizes delivery independently of client claims and redacts gues
     return {}
   })
   const invoke = (sub: string, fieldName: string, args: { input?: string; id?: string } = {}) =>
-    handler({ info: { fieldName }, identity: { sub }, arguments: args })
+    handler({ fieldName, identity: { sub }, arguments: args })
   const act = (user: string, a: unknown) => invoke(user, 'act', { input: JSON.stringify(a) })
   const profile = { name: 'Mira', city: 'Pune' }
   for (const u of ['owner', 'santa', 'stranger']) await act(u, { kind: 'profile', profile })

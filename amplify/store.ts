@@ -88,9 +88,9 @@ export async function limit(user: string) {
     new UpdateCommand({
       TableName,
       Key: { pk: 'RATE#' + user, sk: String(minute) },
-      UpdateExpression: 'SET ttl = :end ADD #n :one',
+      UpdateExpression: 'SET #ttl = :end ADD #n :one',
       ConditionExpression: 'attribute_not_exists(#n) OR #n < :max',
-      ExpressionAttributeNames: { '#n': 'requests' },
+      ExpressionAttributeNames: { '#n': 'requests', '#ttl': 'ttl' },
       ExpressionAttributeValues: { ':one': 1, ':max': 45, ':end': (minute + 2) * 60 },
     }),
   )

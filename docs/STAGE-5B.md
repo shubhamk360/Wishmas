@@ -1,6 +1,8 @@
 # Stage 5B · AWS Projects in Sydney
 
-**5B.5 stopped at ROLLBACK_FAILED.** CDKToolkit is live. CloudFormation could invoke the storage helper after the scoped Compute v2 change. Publishing the two generated AWS CLI layers failed because their names lacked the sandbox prefix. The data stack then failed to delete when the cleanup role boundary denied s3:GetBucketTagging. Authentication and storage stacks remained. No live React connection or hosted frontend was verified. Retained resources may incur charges. Do not retry deployment or run cleanup instructions below against this nonempty stack without a new review and explicit approval.
+**Sydney sandbox created, live writes blocked.** The old failed stack was removed after checking ownership and empty data stores. All five new stacks reached CREATE_COMPLETE. Three attempts were used. The Lambda fieldName correction was deployed. The guest catalogue loaded locally on port 5174. One synthetic Cognito account remains. DynamoDB rejected the unaliased ttl name. The #ttl fix is local only. Do not claim cloud gifting or deploy again without authorization.
+
+WishmasSydneyBoundary v2 adds cleanup bucket tag reads. WishmasSydneyCompute v3 covers two exact generated layer names and versions. The CDK lookup role has an extra inline policy, WishmasSandboxNestedRead, for the four exact nested stack ARNs. After authorized sandbox deletion under section 14, remove that extra policy from the Sydney lookup role only. Preserve CDKToolkit. Check for retained logs, layers, buckets, Cognito pools, rules, application roles and assets. Leave the separately published frontend untouched.
 
 The following is the earlier runbook. No new project, team invitation, IAM change, Organizations setup, account upgrade, advanced features, budget, bootstrap, deployment or deletion is authorized. [Sydney estimate](SYDNEY-COSTS.md) · [Historical readiness audit](STAGE-5A.md).
 
